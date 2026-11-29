@@ -54,9 +54,9 @@ function AuthorAvatar({ author, photoURL }) {
   );
 }
 
-export default function BlogDetail() {
+export default function BlogDetail({ initialBlog = null }) {
   const { id } = useParams();
-  const { data: blog, isLoading, isError, error } = useGetBlogQuery(
+  const { data: fetchedBlog, isLoading, isError, error } = useGetBlogQuery(
     id,
     LIVE_BLOG_QUERY_OPTIONS
   );
@@ -65,7 +65,10 @@ export default function BlogDetail() {
     { ...LIVE_BLOG_QUERY_OPTIONS, skip: !id }
   );
 
-  if (isLoading) {
+  // Server-rendered copy shown until the live (polled) data arrives.
+  const blog = fetchedBlog ?? initialBlog;
+
+  if (isLoading && !blog) {
     return (
       <main className="min-h-screen bg-[#f4f1ea] px-4 py-24 text-center text-gray-600">
         Loading story…
@@ -108,7 +111,7 @@ export default function BlogDetail() {
             <div className="p-6 sm:p-10">
               <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold uppercase tracking-[0.14em]">
                 <span className="text-[var(--color-primary)]">{blog.category || "Community"}</span>
-                <span className="text-gray-400">{formatDateTime(blog.createdAt)}</span>
+                <span className="text-gray-400" suppressHydrationWarning>{formatDateTime(blog.createdAt)}</span>
               </div>
               <h1 className="text-3xl font-extrabold italic leading-tight text-gray-900 sm:text-5xl">
                 {blog.title}
@@ -118,7 +121,7 @@ export default function BlogDetail() {
                 <AuthorAvatar author={blog.author || "Caffeine Lab"} photoURL={blog.authorPhotoURL} />
                 <div>
                   <p className="font-bold text-gray-900">{blog.author || "Caffeine Lab"}</p>
-                  <p className="text-sm text-gray-500">Published {formatDateTime(blog.createdAt)}</p>
+                  <p className="text-sm text-gray-500" suppressHydrationWarning>Published {formatDateTime(blog.createdAt)}</p>
                 </div>
               </div>
 

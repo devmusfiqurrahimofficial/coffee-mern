@@ -1,6 +1,6 @@
 import "./globals.css";
 import StoreProvider from "../providers/StoreProvider";
-import { getSiteUrl } from "../lib/siteUrl";
+import { BASE_OPEN_GRAPH, getSiteUrl } from "../lib/siteUrl";
 
 const siteUrl = getSiteUrl();
 
@@ -11,13 +11,7 @@ export const metadata = {
   icons: {
     icon: "/favicon.svg",
   },
-  // No og:title here on purpose: link previews then fall back to each
-  // page's own <title> instead of repeating the home page title everywhere.
-  openGraph: {
-    type: "website",
-    siteName: "Coffee Mern",
-    locale: "en_US",
-  },
+  openGraph: BASE_OPEN_GRAPH,
   twitter: { card: "summary" },
 };
 

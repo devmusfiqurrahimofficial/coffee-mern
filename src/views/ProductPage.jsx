@@ -244,14 +244,17 @@ const ReviewForm = ({ productId, onSubmitted }) => {
 // ---------------------------------------------------------------------------
 // Single product page
 // ---------------------------------------------------------------------------
-const ProductPage = () => {
+const ProductPage = ({ initialProduct = null }) => {
   const { id } = useParams();
   const dispatch = useDispatch();
 
   // Fetch the product and its reviews from the database
-  const { data: product, isLoading, isError } = useGetProductQuery(id, {
+  const { data: fetchedProduct, isLoading, isError } = useGetProductQuery(id, {
     skip: !id,
   });
+  // The server sends the product with the page, so it shows before the
+  // browser fetch finishes. Live data replaces it once it arrives.
+  const product = fetchedProduct ?? initialProduct;
   const { data: reviewData, isLoading: reviewsLoading } = useGetReviewsQuery(
     id,
     { skip: !id }
@@ -301,7 +304,7 @@ const ProductPage = () => {
   const average = reviewData?.average ?? 0;
   const reviewCount = reviewData?.count ?? 0;
 
-  if (isLoading) {
+  if (isLoading && !product) {
     return (
       <div className="flex min-h-screen items-center justify-center p-10 text-neutral-500">
         Loading product…

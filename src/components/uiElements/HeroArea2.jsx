@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const coffeeBeansBg = "/assets/image/hero-3.png";
+const coffeeBeansBg = "/assets/image/hero-3.webp";
 
 const HeroArea2 = ({
   eyebrow,

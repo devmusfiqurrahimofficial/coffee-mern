@@ -12,3 +12,18 @@ export function getSiteUrl() {
     return null;
   }
 }
+
+// No og:title here on purpose: Next.js fills it from each page's <title>.
+// A page that sets its own `openGraph` must spread this, because metadata
+// objects replace (not merge with) the parent's.
+export const BASE_OPEN_GRAPH = {
+  type: "website",
+  siteName: "Coffee Mern",
+  locale: "en_US",
+};
+
+/** Open Graph block for a page with its own preview image. */
+export function openGraphWithImage(image) {
+  // Relative image URLs need metadataBase, which only exists with a site URL.
+  return image && getSiteUrl() ? { ...BASE_OPEN_GRAPH, images: [image] } : BASE_OPEN_GRAPH;
+}

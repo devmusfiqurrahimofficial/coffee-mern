@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 import Link from "next/link";
 
-const coffeeBag = "/assets/image/coffee-bag.png";
-const coffeeCup = "/assets/image/coffee-cup.jpg";
-const productThree = "/assets/image/product-three.jpg";
+const coffeeBag = "/assets/image/coffee-bag.webp";
+const coffeeCup = "/assets/image/coffee-cup.webp";
+const productThree = "/assets/image/product-three.webp";
 
 export default function ExploreProducts({ eyebrow, title, accent, description, buttonText, images = [] }) {
   const carouselImages = images.length > 0 ? images : [coffeeBag, coffeeCup, productThree];

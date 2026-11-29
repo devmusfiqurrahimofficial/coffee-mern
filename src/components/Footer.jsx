@@ -27,7 +27,7 @@ const Footer = () => {
         className="mx-auto mx-3 mb-6 rounded-[28px] max-w-[1400px] bg-cover bg-center text-white"
         style={{
           backgroundImage:
-            `linear-gradient(rgba(0,0,0,.7), rgba(0,0,0,.82)), url(${brand.image || "/assets/image/Footer-bg.png"})`,
+            `linear-gradient(rgba(0,0,0,.7), rgba(0,0,0,.82)), url(${brand.image || "/assets/image/Footer-bg.webp"})`,
         }}
       >
         <div className="px-12 py-16">
