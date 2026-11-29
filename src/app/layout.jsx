@@ -1,12 +1,24 @@
 import "./globals.css";
 import StoreProvider from "../providers/StoreProvider";
+import { getSiteUrl } from "../lib/siteUrl";
+
+const siteUrl = getSiteUrl();
 
 export const metadata = {
+  ...(siteUrl && { metadataBase: new URL(siteUrl) }),
   title: "Coffee Mern - Specialty Coffee & Roastery",
   description: "Artisan Coffee, Roastery, Espresso Machines & Brewing Gear",
   icons: {
     icon: "/favicon.svg",
   },
+  // No og:title here on purpose: link previews then fall back to each
+  // page's own <title> instead of repeating the home page title everywhere.
+  openGraph: {
+    type: "website",
+    siteName: "Coffee Mern",
+    locale: "en_US",
+  },
+  twitter: { card: "summary" },
 };
 
 // Some browser extensions (e.g. the one adding `bis_skin_checked`,
