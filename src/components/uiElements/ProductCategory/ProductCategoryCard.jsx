@@ -10,6 +10,8 @@ export default function ProductCategoryCard({
     >
       {image2 && (
         <img
+          loading="lazy"
+          decoding="async"
           src={image2}
           alt=""
           className="absolute inset-0 h-full w-full object-cover z-0 opacity-80 group-hover:opacity-90 transition-opacity duration-300"
@@ -19,6 +21,8 @@ export default function ProductCategoryCard({
 
       {/* Product image */}
       <img
+        loading="lazy"
+        decoding="async"
         src={image}
         alt={title}
         className="absolute right-4 top-4 h-[65%] w-[55%] object-contain object-right-top transition-transform duration-500 group-hover:scale-110 z-10"

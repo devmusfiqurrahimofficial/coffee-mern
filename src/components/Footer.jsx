@@ -35,7 +35,7 @@ const Footer = () => {
             {/* Brand */}
             <div>
               <Link href="/" className="inline-block text-4xl font-bold">
-                <img src={logo} className="size-6 w-23 h-15" alt="Coffee Mern" />
+                <img loading="lazy" decoding="async" src={logo} className="size-6 w-23 h-15" alt="Coffee Mern" />
               </Link>
 
               <p className="mt-10 max-w-60 text-sm leading-4 text-zinc-200">
@@ -46,13 +46,13 @@ const Footer = () => {
 
               <div className="mt-2 flex gap-4 text-lg">
                 <a href="#" aria-label="Facebook">
-                  <img src={facebook} className="size-6" alt="Facebook" />
+                  <img loading="lazy" decoding="async" src={facebook} className="size-6" alt="Facebook" />
                 </a>
                 <a href="#" aria-label="Instagram">
-                  <img src={insta} className="size-6" alt="Instagram" />
+                  <img loading="lazy" decoding="async" src={insta} className="size-6" alt="Instagram" />
                 </a>
                 <a href="#" aria-label="Pinterest">
-                  <img src={pinterest} className="size-6" alt="Pinterest" />
+                  <img loading="lazy" decoding="async" src={pinterest} className="size-6" alt="Pinterest" />
                 </a>
               </div>
             </div>

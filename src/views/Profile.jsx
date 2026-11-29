@@ -21,7 +21,8 @@ import {
   XCircleIcon,
 } from "@heroicons/react/24/solid";
 import { useAuth, useSignOut } from "../hooks/auth";
-import { auth, db, storage } from "../firebase.config";
+import { auth } from "../firebase.config";
+import { db, storage } from "../firebase.profile";
 import { useDispatch, useSelector } from "react-redux";
 import { useGetOrdersQuery } from "../redux/api/ordersApi/ordersApi";
 import {

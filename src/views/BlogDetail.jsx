@@ -144,7 +144,7 @@ export default function BlogDetail() {
                     href={`/blog/${featured._id}`}
                     className="group block overflow-hidden rounded-xl border border-gray-100 transition-shadow hover:shadow-md"
                   >
-                    {featured.image && <img src={featured.image} alt="" className="h-32 w-full object-cover" />}
+                    {featured.image && <img loading="lazy" decoding="async" src={featured.image} alt="" className="h-32 w-full object-cover" />}
                     <div className="p-4">
                       <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-primary)]">
                         {featured.category || "Community"}

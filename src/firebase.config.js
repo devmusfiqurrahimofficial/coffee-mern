@@ -1,7 +1,5 @@
 import { initializeApp, getApps } from "firebase/app";
 import { getAuth } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
-import { getStorage } from "firebase/storage";
 
 // Next.js only exposes NEXT_PUBLIC_* variables to the browser, and they must
 // be referenced literally so the values are inlined at build time.
@@ -16,11 +14,12 @@ const firebaseConfig = {
 
 export const isFirebaseConfigured = Object.values(firebaseConfig).every(Boolean);
 
-const app =
+export const app =
   typeof window !== "undefined" && isFirebaseConfigured
     ? getApps()[0] ?? initializeApp(firebaseConfig)
     : null;
 
 export const auth = app ? getAuth(app) : null;
-export const db = app ? getFirestore(app) : null;
-export const storage = app ? getStorage(app) : null;
+
+// Firestore and Storage live in firebase.profile.js: only the profile page
+// uses them, and importing them here added ~90 kB to every page.

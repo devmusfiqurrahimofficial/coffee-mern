@@ -61,6 +61,8 @@ export default function InstagramCarousel({ posts = [] }) {
                   className="group block h-full w-full overflow-hidden rounded-lg"
                 >
                   <img
+                    loading="lazy"
+                    decoding="async"
                     src={post.image}
                     alt={`Instagram post ${index + 1}`}
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"

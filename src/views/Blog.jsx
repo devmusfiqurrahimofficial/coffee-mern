@@ -135,6 +135,8 @@ function BlogCard({ blog, featured = false }) {
         <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#DDD8CB]">
           {blog.image ? (
             <img
+              loading="lazy"
+              decoding="async"
               src={blog.image}
               alt={blog.title}
               className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"

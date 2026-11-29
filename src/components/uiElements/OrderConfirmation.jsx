@@ -1,7 +1,12 @@
 "use client";
 
 import { CheckCircleIcon, ClipboardDocumentCheckIcon, DocumentArrowDownIcon } from "@heroicons/react/24/solid";
-import { downloadOrderChalan } from "../../utils/orderChalanPdf";
+
+// jsPDF is large, so it is only downloaded when the customer asks for a chalan.
+const downloadOrderChalan = async (order) => {
+  const { downloadOrderChalan: download } = await import("../../utils/orderChalanPdf");
+  download(order);
+};
 
 const currency = (value) =>
   `৳${Number(value || 0).toLocaleString("en-US", {

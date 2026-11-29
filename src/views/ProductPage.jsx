@@ -102,6 +102,8 @@ const MiniProductCard = ({ product }) => (
   >
     <div className="relative aspect-square overflow-hidden bg-[#f3efe7]">
       <img
+        loading="lazy"
+        decoding="async"
         src={product.image}
         alt={product.name}
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
