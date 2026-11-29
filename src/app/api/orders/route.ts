@@ -6,7 +6,7 @@ import { getDb } from "@/lib/mongodb";
 import { enforceRateLimit } from "@/lib/rateLimit";
 import { getSessionUser, isAdmin, requireUser } from "@/lib/session";
 import { orderCreateSchema } from "@/lib/validations";
-import { createOrder } from "@/services/orders";
+import { createOrder, customerOrdersFilter } from "@/services/orders";
 
 /** Admins see every order; customers only their own. */
 export const GET = route(async (request) => {
@@ -15,13 +15,12 @@ export const GET = route(async (request) => {
   const status = searchParams.get("status");
   const email = searchParams.get("email");
 
-  const filter: Filter<Order> = {};
+  const filter: Filter<Order> = isAdmin(user) ? {} : customerOrdersFilter(user);
   if (status) {
     if (!ORDER_STATUSES.includes(status as OrderStatus)) throw new ApiError(400, "Invalid order status");
     filter.status = status as OrderStatus;
   }
-  if (!isAdmin(user)) filter.userEmail = user.email;
-  else if (email) filter["customer.email"] = email.trim().toLowerCase();
+  if (isAdmin(user) && email) filter["customer.email"] = email.trim().toLowerCase();
 
   const db = await getDb();
   const orders = await db.collection<Order>("orders").find(filter).sort({ createdAt: -1 }).toArray();
@@ -30,7 +29,7 @@ export const GET = route(async (request) => {
 
 /** Checkout is open to guests, so it is rate limited per IP. */
 export const POST = route(async (request) => {
-  enforceRateLimit(request, { key: "orders", limit: 10, windowMs: 10 * 60_000 });
+  await enforceRateLimit(request, { key: "orders", limit: 10, windowMs: 10 * 60_000 });
   const input = await readJson(request, orderCreateSchema);
 
   const order = await createOrder(await getDb(), input, getSessionUser(request));

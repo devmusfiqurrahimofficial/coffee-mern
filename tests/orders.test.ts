@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/http";
 import { orderCreateSchema } from "@/lib/validations";
-import { canChangeStatus, priceOrder } from "@/services/orders";
+import { canChangeStatus, canCustomerViewOrder, customerOrdersFilter, priceOrder } from "@/services/orders";
 
 const PRODUCT_ID = "64b7f0c2a1b2c3d4e5f60718";
 
@@ -66,5 +66,26 @@ describe("order status flow", () => {
     expect(canChangeStatus("out_for_delivery", "delivered")).toBe(true);
     expect(canChangeStatus("pending", "delivered")).toBe(false);
     expect(canChangeStatus("rejected", "accepted")).toBe(false);
+  });
+});
+
+describe("customer order visibility", () => {
+  const verified = { userId: "u1", email: "ana@example.com", role: "customer" as const, emailVerified: true };
+  const unverified = { ...verified, emailVerified: false };
+
+  it("matches guest orders by email only for verified emails", () => {
+    expect(customerOrdersFilter(verified)).toEqual({ userEmail: "ana@example.com" });
+    expect(customerOrdersFilter(unverified)).toEqual({ userId: "u1" });
+  });
+
+  it("hides another person's guest order from an unverified account using their email", () => {
+    const guestOrder = { userEmail: "ana@example.com", userId: null };
+    expect(canCustomerViewOrder(unverified, guestOrder)).toBe(false);
+    expect(canCustomerViewOrder(verified, guestOrder)).toBe(true);
+  });
+
+  it("always shows orders placed from the same account", () => {
+    expect(canCustomerViewOrder(unverified, { userEmail: "ana@example.com", userId: "u1" })).toBe(true);
+    expect(canCustomerViewOrder(verified, { userEmail: "other@example.com", userId: "u2" })).toBe(false);
   });
 });

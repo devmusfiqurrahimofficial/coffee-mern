@@ -4,7 +4,7 @@ import { ApiError, readJson, route, toObjectId } from "@/lib/http";
 import { getDb } from "@/lib/mongodb";
 import { isAdmin, requireAdmin, requireUser } from "@/lib/session";
 import { orderStatusSchema } from "@/lib/validations";
-import { canChangeStatus } from "@/services/orders";
+import { canChangeStatus, canCustomerViewOrder } from "@/services/orders";
 
 type Params = { id: string };
 
@@ -15,7 +15,7 @@ export const GET = route<Params>(async (request, { params }) => {
   const db = await getDb();
   const order = await db.collection<Order>("orders").findOne({ _id: id });
   // Same 404 for "missing" and "not yours", so order ids can't be probed.
-  if (!order || (!isAdmin(user) && order.userEmail !== user.email)) {
+  if (!order || (!isAdmin(user) && !canCustomerViewOrder(user, order))) {
     throw new ApiError(404, "Order not found");
   }
   return NextResponse.json(order, { headers: { "Cache-Control": "private, no-store" } });

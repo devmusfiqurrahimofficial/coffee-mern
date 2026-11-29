@@ -34,7 +34,7 @@ export function verifySession(token: string | undefined): SessionUser | null {
     const payload = jwt.verify(token, getSecret(), { algorithms: ["HS256"] });
     if (typeof payload !== "object" || typeof payload.email !== "string") return null;
     const role: UserRole = payload.role === "admin" ? "admin" : "customer";
-    return { userId: String(payload.userId), email: payload.email, role };
+    return { userId: String(payload.userId), email: payload.email, role, emailVerified: payload.emailVerified === true };
   } catch {
     return null;
   }

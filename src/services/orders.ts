@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { ObjectId, type Db } from "mongodb";
+import { ObjectId, type Db, type Filter } from "mongodb";
 import type { DeliveryPrices, Order, OrderStatus, SessionUser } from "@/types";
 import { ApiError } from "@/lib/http";
 import type { OrderInput } from "@/lib/validations";
@@ -20,7 +20,22 @@ export function canChangeStatus(from: OrderStatus, to: OrderStatus): boolean {
   return from === to || NEXT_STATUSES[from].includes(to);
 }
 
-type CatalogEntry = Pick<ProductDoc, "name" | "price">;
+/**
+ * Which orders a customer may see. Guest orders belong to the email typed at
+ * checkout, so matching by email is only safe once Firebase has verified the
+ * customer owns that email. Until then, only orders they placed while signed
+ * in (matched by account id) are visible.
+ */
+export function customerOrdersFilter(user: SessionUser): Filter<Order> {
+  return user.emailVerified ? { userEmail: user.email } : { userId: user.userId };
+}
+
+export function canCustomerViewOrder(user: SessionUser, order: Pick<Order, "userEmail" | "userId">): boolean {
+  if (order.userId && order.userId === user.userId) return true;
+  return Boolean(user.emailVerified) && order.userEmail === user.email;
+}
+
+type CatalogEntry =Pick<ProductDoc, "name" | "price">;
 
 /**
  * Builds the order document. Prices come from the catalogue (stored in USD,
@@ -76,6 +91,7 @@ export async function createOrder(db: Db, input: OrderInput, user: SessionUser |
   // A signed-in customer owns the order; guests own it through the email they typed.
   const order: Order = {
     ...priceOrder(input, catalog, deliveryPrices, user?.email ?? input.customer.email),
+    userId: user?.userId ?? null,
     createdAt: new Date(),
   };
 

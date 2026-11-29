@@ -5,6 +5,6 @@ import { requireAdmin } from "@/lib/session";
 
 export const POST = route(async (request) => {
   requireAdmin(request);
-  enforceRateLimit(request, { key: "upload", limit: 30, windowMs: 60_000 });
+  await enforceRateLimit(request, { key: "upload", limit: 30, windowMs: 60_000 });
   return saveUploadedImage(request, IMAGE_BUCKETS.content);
 });

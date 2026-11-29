@@ -7,6 +7,8 @@ export interface SessionUser {
   userId: string;
   email: string;
   role: UserRole;
+  /** Whether Firebase confirmed the email. Unverified users only see orders placed while signed in. */
+  emailVerified?: boolean;
 }
 
 export interface Reply {
@@ -62,6 +64,8 @@ interface OrderItem {
 
 export interface Order {
   orderNumber: string;
+  /** Set when a signed-in customer placed the order; null for guest checkouts. */
+  userId?: string | null;
   items: OrderItem[];
   totalQuantity: number;
   customer: { firstName: string; lastName: string; email: string; phone: string };

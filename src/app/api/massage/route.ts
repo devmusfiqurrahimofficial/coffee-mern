@@ -14,7 +14,7 @@ export const GET = route(async (request) => {
 });
 
 export const POST = route(async (request) => {
-  enforceRateLimit(request, { key: "contact", limit: 5, windowMs: 10 * 60_000 });
+  await enforceRateLimit(request, { key: "contact", limit: 5, windowMs: 10 * 60_000 });
   const input = await readJson(request, messageCreateSchema);
 
   const message = { ...input, status: "unread", replies: [], createdAt: new Date() };

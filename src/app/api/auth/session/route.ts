@@ -25,7 +25,7 @@ interface UserDoc {
 
 /** Exchanges a Firebase ID token for an httpOnly session cookie. */
 export const POST = route(async (request) => {
-  enforceRateLimit(request, { key: "session", limit: 10, windowMs: 60_000 });
+  await enforceRateLimit(request, { key: "session", limit: 10, windowMs: 60_000 });
   const { idToken } = await readJson(request, sessionSchema);
 
   const identity = await verifyFirebaseIdToken(idToken).catch((error: unknown) => {
@@ -55,7 +55,7 @@ export const POST = route(async (request) => {
   const user = await users.findOne({ uid: identity.email }, { projection: { _id: 1 } });
   if (!user) throw new Error("User upsert did not persist");
 
-  const sessionUser = { userId: String(user._id), email: identity.email, role };
+  const sessionUser = { userId: String(user._id), email: identity.email, role, emailVerified: identity.emailVerified };
   const response = NextResponse.json({ user: { email: sessionUser.email, role } });
   setSessionCookie(response, signSession(sessionUser));
   return response;

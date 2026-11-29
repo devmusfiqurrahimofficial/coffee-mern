@@ -25,7 +25,10 @@ beforeEach(() => {
 describe("session cookies", () => {
   it("round-trips a signed session", () => {
     const token = signSession({ userId: "1", email: "owner@example.com", role: "admin" });
-    expect(verifySession(token)).toEqual({ userId: "1", email: "owner@example.com", role: "admin" });
+    expect(verifySession(token)).toEqual({ userId: "1", email: "owner@example.com", role: "admin", emailVerified: false });
+
+    const verified = signSession({ userId: "1", email: "owner@example.com", role: "admin", emailVerified: true });
+    expect(verifySession(verified)?.emailVerified).toBe(true);
   });
 
   it("rejects tampered tokens and tokens signed with another secret", () => {

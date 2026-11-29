@@ -17,7 +17,7 @@ export const GET = route(async (request) => {
 });
 
 export const POST = route(async (request) => {
-  enforceRateLimit(request, { key: "review", limit: 5, windowMs: 10 * 60_000 });
+  await enforceRateLimit(request, { key: "review", limit: 5, windowMs: 10 * 60_000 });
   const user = getSessionUser(request);
   const input = await readJson(request, reviewCreateSchema);
 

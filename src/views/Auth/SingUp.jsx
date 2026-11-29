@@ -1,7 +1,7 @@
 
 "use client";
 
-import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
+import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } from 'firebase/auth';
 import { useForm } from 'react-hook-form';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -43,6 +43,9 @@ const SingUp = () => {
         return updateProfile(auth.currentUser, { displayName: name });
       }
     })
+    // Orders placed as a guest only show up once the email is verified, so
+    // send the link right away. A failed send must not block sign-up.
+    .then(() => sendEmailVerification(auth.currentUser).catch(() => {}))
     .then(() => {
       setMessage({ type: "success", text: "Account created successfully!" });
       setLoading(false);
