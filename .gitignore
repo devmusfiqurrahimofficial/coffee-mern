@@ -1,11 +1,9 @@
 node_modules
 
-# Secrets — never commit (covers root, backend/, frontend/ .env files)
+# Secrets — never commit
 .env
 .env.local
 .env.*.local
-backend/.env
-frontend/.env
 
 # Service-account keys / certs — never commit
 *.pem
@@ -13,7 +11,10 @@ frontend/.env
 serviceAccount*.json
 *-key.json
 
-# Tooling / build artifacts
+# Build output and tooling
+.next/
+out/
+*.tsbuildinfo
+.vercel
 .kilo/
-dist/
-
+coverage/

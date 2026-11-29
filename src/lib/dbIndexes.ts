@@ -1,0 +1,30 @@
+import type { Db } from "mongodb";
+
+let pending: Promise<void> | undefined;
+
+/**
+ * Creates the indexes the API queries rely on. Runs once per server process;
+ * createIndex is a no-op when the index already exists. Existing indexes are
+ * never dropped here.
+ */
+export function ensureIndexes(db: Db): Promise<void> {
+  pending ??= Promise.allSettled([
+    db.collection("products").createIndex({ createdAt: -1 }),
+    db.collection("reviews").createIndex({ productId: 1, createdAt: -1 }),
+    db.collection("reviews").createIndex({ createdAt: -1 }),
+    db.collection("orders").createIndex({ userEmail: 1, createdAt: -1 }),
+    db.collection("orders").createIndex({ status: 1, createdAt: -1 }),
+    db.collection("orders").createIndex({ createdAt: -1 }),
+    db.collection("blogs").createIndex({ createdAt: -1 }),
+    db.collection("blogs").createIndex({ featured: -1, createdAt: -1 }),
+    db.collection("messages").createIndex({ createdAt: -1 }),
+    db.collection("user").createIndex({ uid: 1 }, { unique: true }),
+  ]).then((results) => {
+    for (const result of results) {
+      if (result.status === "rejected") {
+        console.warn("MongoDB index creation skipped:", (result.reason as Error).message);
+      }
+    }
+  });
+  return pending;
+}

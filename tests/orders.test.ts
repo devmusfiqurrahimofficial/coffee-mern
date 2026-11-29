@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import { ApiError } from "@/lib/http";
+import { orderCreateSchema } from "@/lib/validations";
+import { canChangeStatus, priceOrder } from "@/services/orders";
+
+const PRODUCT_ID = "64b7f0c2a1b2c3d4e5f60718";
+
+// The exact shape CheckoutPage.jsx sends, including client-side prices.
+const checkoutPayload = {
+  items: [{ productId: PRODUCT_ID, name: "Latte", price: 1, quantity: 2 }],
+  totalQuantity: 2,
+  customer: { firstName: "Ana", lastName: "Rahman", email: "Ana@Example.com", phone: "01700000000" },
+  address: { street: "Road 1", detailAddress: "", city: "Dhaka", state: "", zip: "1219", country: "Bangladesh" },
+  deliveryMethod: "express",
+  payment: { method: "card", cardBrand: "visa", cardLast4: "4242" },
+  subtotal: 2,
+  shipping: 0,
+  total: 2,
+};
+
+describe("order validation", () => {
+  it("accepts the checkout page payload", () => {
+    const parsed = orderCreateSchema.parse(checkoutPayload);
+    expect(parsed.customer.email).toBe("ana@example.com");
+    expect(parsed.items[0]).toEqual({ productId: PRODUCT_ID, quantity: 2 });
+  });
+
+  it("needs a ZIP for delivery but not for pickup", () => {
+    const noZip = { ...checkoutPayload, address: { ...checkoutPayload.address, zip: "" } };
+    expect(orderCreateSchema.safeParse(noZip).success).toBe(false);
+    expect(orderCreateSchema.safeParse({ ...noZip, deliveryMethod: "pickup" }).success).toBe(true);
+  });
+
+  it("rejects bad quantities and product ids", () => {
+    const accepts = (item: object) => orderCreateSchema.safeParse({ ...checkoutPayload, items: [item] }).success;
+    expect(accepts({ productId: PRODUCT_ID, quantity: 0 })).toBe(false);
+    expect(accepts({ productId: PRODUCT_ID, quantity: 1.5 })).toBe(false);
+    expect(accepts({ productId: "not-an-id", quantity: 1 })).toBe(false);
+  });
+});
+
+describe("priceOrder", () => {
+  const input = orderCreateSchema.parse(checkoutPayload);
+  const catalog = new Map([[PRODUCT_ID, { name: "Caffe Latte", price: 4 }]]); // stored in USD
+  const delivery = { standard: 60, express: 150, pickup: 0 };
+
+  it("charges catalogue prices and store delivery fees, ignoring client totals", () => {
+    const order = priceOrder(input, catalog, delivery, "ana@example.com");
+    expect(order.items).toEqual([{ productId: PRODUCT_ID, name: "Caffe Latte", price: 493, quantity: 2 }]);
+    expect(order.subtotal).toBe(986);
+    expect(order.shipping).toBe(150);
+    expect(order.total).toBe(1136);
+    expect(order.status).toBe("pending");
+    expect(order.payment).toEqual({ method: "card", cardBrand: "visa", cardLast4: "4242" });
+  });
+
+  it("refuses products that no longer exist", () => {
+    expect(() => priceOrder(input, new Map(), delivery, "a@example.com")).toThrow(ApiError);
+  });
+});
+
+describe("order status flow", () => {
+  it("only allows the documented transitions", () => {
+    expect(canChangeStatus("pending", "accepted")).toBe(true);
+    expect(canChangeStatus("accepted", "out_for_delivery")).toBe(true);
+    expect(canChangeStatus("out_for_delivery", "delivered")).toBe(true);
+    expect(canChangeStatus("pending", "delivered")).toBe(false);
+    expect(canChangeStatus("rejected", "accepted")).toBe(false);
+  });
+});
