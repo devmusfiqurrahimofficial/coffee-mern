@@ -138,7 +138,7 @@ const Profile = () => {
 
   useEffect(() => {
     if (!loading && !user) {
-      router.replace("/auth/login");
+      router.replace("/auth/login?redirect=/profile");
     }
   }, [loading, user, router]);
 

@@ -10,11 +10,18 @@ import { clearWishlist } from "../redux/features/wishlistSlice/wishlistSlice";
 
 export const useAuth = () => {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(Boolean(auth));
+  // Always start as "loading" so the server render and the first client
+  // render match, and nothing treats the user as logged out before Firebase
+  // has restored the session.
+  const [loading, setLoading] = useState(true);
   const wasSignedIn = useRef(false);
 
   useEffect(() => {
-    if (!auth) return undefined;
+    if (!auth) {
+      // Firebase isn't configured: there's no session to wait for.
+      const id = setTimeout(() => setLoading(false), 0);
+      return () => clearTimeout(id);
+    }
 
     return onAuthStateChanged(auth, (currentUser) => {
       if (wasSignedIn.current && !currentUser) {

@@ -145,11 +145,17 @@ const Nav = ({ setCartOpen }) => {
 
             {/* Right: Auth + Cart + Menu toggle */}
             <div className="flex items-center gap-2">
-              {!authLoading && user ? (
-                <button
-                  type="button"
-                  onClick={() => router.push("/profile")}
-                  className="p-2 rounded-full border border-black/10 bg-white text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)]/10 hover:text-[var(--color-primary-hover)] hover:shadow-sm"
+              {authLoading ? (
+                // Wait for Firebase before choosing Profile or Login, so a
+                // logged-in user is never sent to the login page.
+                <span
+                  className="block h-9 w-9 animate-pulse rounded-full border border-black/10 bg-black/5"
+                  aria-hidden="true"
+                />
+              ) : user ? (
+                <Link
+                  href="/profile"
+                  className="p-2 rounded-full border border-black/10 bg-white text-[var(--color-primary)] transition-all hover:bg-[var(--color-primary)]/10 hover:text-[var(--color-primary-hover)] hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-primary)]/40"
                   aria-label="Profile"
                 >
                   {user.photoURL ? (
@@ -165,7 +171,7 @@ const Nav = ({ setCartOpen }) => {
                         .toUpperCase()}
                     </span>
                   )}
-                </button>
+                </Link>
               ) : (
                 <Link
                   href="/auth/login"

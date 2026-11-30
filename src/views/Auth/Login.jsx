@@ -5,13 +5,14 @@ import {
   GoogleAuthProvider,
   signInWithEmailAndPassword,
 } from "firebase/auth";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { useCreateSessionMutation } from "../../redux/api/sessionApi/sessionApi";
 import { auth } from "../../firebase.config";
 import { safeRedirect } from "../../utils/safeRedirect";
+import { useAuth } from "../../hooks/auth";
 
 const FIREBASE_CONFIGURATION_ERROR =
   "Login is unavailable because Firebase is not configured. Set the NEXT_PUBLIC_FIREBASE_* environment variables, then redeploy.";
@@ -49,6 +50,14 @@ const Login = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const returnTo = safeRedirect(searchParams?.get("redirect"), "/");
+  const { user, loading: authLoading } = useAuth();
+
+  // Already logged in (e.g. opened /auth/login directly): skip the form.
+  useEffect(() => {
+    if (!authLoading && user && !loading) {
+      router.replace(returnTo);
+    }
+  }, [authLoading, user, loading, returnTo, router]);
 
   // Proves account ownership with a Firebase ID token; the server answers
   // with an httpOnly session cookie used by later API calls.
