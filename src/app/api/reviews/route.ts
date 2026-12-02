@@ -3,17 +3,25 @@ import { ObjectId } from "mongodb";
 import { NextResponse } from "next/server";
 import { ApiError, readJson, route } from "@/lib/http";
 import { getDb } from "@/lib/mongodb";
+import { afterCursor, NEWEST_FIRST, readPageParams, toPage } from "@/lib/pagination";
 import { enforceRateLimit } from "@/lib/rateLimit";
 import { getSessionUser, requireAdmin } from "@/lib/session";
 import { reviewCreateSchema } from "@/lib/validations";
 import { PRODUCTS_CACHE_TAG } from "@/services/products";
 
-/** Every review, newest first, for the admin moderation screen. */
+/** Reviews for the admin moderation screen, newest first, cursor-paginated. */
 export const GET = route(async (request) => {
   await requireAdmin(request);
+  const { limit, cursor } = readPageParams(request.nextUrl.searchParams);
   const db = await getDb();
-  const reviews = await db.collection("reviews").find().sort({ createdAt: -1 }).toArray();
-  return NextResponse.json(reviews);
+  const rows = await db
+    .collection("reviews")
+    .find(afterCursor({}, cursor))
+    .sort(NEWEST_FIRST)
+    .limit(limit + 1)
+    .toArray();
+  const { items, headers } = toPage(rows, limit);
+  return NextResponse.json(items, { headers: { ...headers, "Cache-Control": "private, no-store" } });
 });
 
 export const POST = route(async (request) => {

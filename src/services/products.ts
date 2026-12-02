@@ -86,8 +86,9 @@ export const listProducts = unstable_cache(loadProducts, ["products-list"], {
 });
 
 export async function getProductById(db: Db, id: ObjectId): Promise<Product | null> {
-  const product = await db.collection<ProductDoc>("products").findOne({ _id: id });
-  if (!product) return null;
-  const stats = await getRatingStats(db, [String(id)]);
-  return toProductResponse(product, stats);
+  const [product, stats] = await Promise.all([
+    db.collection<ProductDoc>("products").findOne({ _id: id }),
+    getRatingStats(db, [String(id)]),
+  ]);
+  return product ? toProductResponse(product, stats) : null;
 }

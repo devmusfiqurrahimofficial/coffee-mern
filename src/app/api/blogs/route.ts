@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { intParam, readJson, route } from "@/lib/http";
 import { getDb } from "@/lib/mongodb";
+import { MAX_PAGE } from "@/lib/pagination";
 import { getSessionUser, isAdmin, requireAdmin } from "@/lib/session";
 import { blogCreateSchema } from "@/lib/validations";
 import { BLOG_PREVIEW_PROJECTION, toBlogResponse, type BlogDoc } from "@/services/blogs";
@@ -24,7 +25,7 @@ export const GET = route(async (request) => {
 
   const [docs, total] = await Promise.all([
     fullList
-      ? blogs.find().sort({ createdAt: -1 }).toArray()
+      ? blogs.find().sort({ createdAt: -1 }).limit(MAX_PAGE).toArray()
       : all
       ? blogs.find({}, { projection: BLOG_PREVIEW_PROJECTION }).sort({ createdAt: -1 }).limit(PUBLIC_ALL_LIMIT).toArray()
       : blogs
