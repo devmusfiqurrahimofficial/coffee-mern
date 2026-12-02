@@ -17,7 +17,7 @@ import {
   UserIcon,
   XCircleIcon,
 } from "@heroicons/react/24/solid";
-import { useAuth, useSignOut } from "../hooks/auth";
+import { useSignOut, useSiteUser } from "../hooks/auth";
 import { getProfileDoc, saveProfile, uploadProfilePhoto } from "../firebase.profile";
 import { useDispatch, useSelector } from "react-redux";
 import { useGetOrdersQuery } from "../redux/api/ordersApi/ordersApi";
@@ -77,7 +77,9 @@ const inputClass =
   "w-full rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm text-[var(--color-text)] outline-none transition placeholder:text-neutral-400 focus:border-[var(--color-primary)]";
 
 const Profile = () => {
-  const { user, loading } = useAuth();
+  // Signed in = the server session (same rule as the nav's profile icon).
+  // `user` is the Firebase account, needed for the profile details.
+  const { session, user, loading } = useSiteUser();
   const router = useRouter();
   const dispatch = useDispatch();
   const signOutUser = useSignOut();
@@ -131,11 +133,19 @@ const Profile = () => {
     return totals;
   }, [orders]);
 
+  const endingSession = useRef(false);
   useEffect(() => {
-    if (!loading && !user) {
+    if (loading || endingSession.current) return;
+    if (!session) {
       router.replace("/auth/login?redirect=/profile");
+    } else if (!user) {
+      // Server session but no Firebase login in this browser: end the
+      // session too, so the login page shows the form instead of sending
+      // the visitor straight back here.
+      endingSession.current = true;
+      signOutUser().finally(() => router.replace("/auth/login?redirect=/profile"));
     }
-  }, [loading, user, router]);
+  }, [loading, session, user, router, signOutUser]);
 
   if (loading) {
     return (
