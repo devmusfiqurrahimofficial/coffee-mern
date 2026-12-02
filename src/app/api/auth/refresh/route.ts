@@ -3,6 +3,7 @@ import { ApiError, route } from "@/lib/http";
 import { getDb } from "@/lib/mongodb";
 import { enforceRateLimit } from "@/lib/rateLimit";
 import { clearAuthCookies, REFRESH_COOKIE, setAuthCookies } from "@/lib/session";
+import { cookieOptions, REFRESH_ATTEMPT_COOKIE, REFRESH_ATTEMPT_SECONDS } from "@/lib/tokens";
 import { rotateRefreshToken } from "@/services/refreshTokens";
 import { safeRedirect } from "@/utils/safeRedirect";
 
@@ -50,5 +51,7 @@ export const GET = route(async (request) => {
   const response = NextResponse.redirect(new URL(target, request.url));
   response.headers.set("Cache-Control", "no-store");
   await setAuthCookies(response, issued);
+  // Lets middleware see that this browser has just refreshed (loop guard).
+  response.cookies.set(REFRESH_ATTEMPT_COOKIE, "1", cookieOptions(REFRESH_ATTEMPT_SECONDS));
   return response;
 });

@@ -2,23 +2,21 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useAuth } from "../hooks/auth";
+import { useGetSessionQuery } from "../redux/api/sessionApi/sessionApi";
 
 // The dashboard layout already verified the admin session on the server.
-// This only reacts to Firebase sign-out in this or another tab.
+// This only reacts when that server session ends while the page is open
+// (logout here or in another tab, or "log out of all devices"). It follows
+// the server session, not the Firebase login the browser remembers, so the
+// two can never disagree and bounce the admin between pages.
 export const AdminRoute = ({ children }) => {
-  const { user, loading } = useAuth();
   const router = useRouter();
+  const { data, isSuccess } = useGetSessionQuery(undefined, { refetchOnFocus: true });
+  const signedOut = isSuccess && !data?.user;
 
   useEffect(() => {
-    if (!loading && !user) router.replace("/admin/login");
-  }, [loading, user, router]);
+    if (signedOut) router.replace("/admin/login?redirect=/dashboard");
+  }, [signedOut, router]);
 
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center p-5 text-[var(--color-text)]">Loading...</div>
-    );
-  }
-
-  return user ? children : null;
+  return signedOut ? null : children;
 };

@@ -7,6 +7,7 @@ import {
   ACCESS_TTL_SECONDS,
   cookieOptions,
   LEGACY_SESSION_COOKIE,
+  REFRESH_ATTEMPT_COOKIE,
   REFRESH_COOKIE,
   REFRESH_TTL_SECONDS,
   signAccessToken,
@@ -67,7 +68,7 @@ export async function setAuthCookies(response: NextResponse, issued: IssuedRefre
 
 export function clearAuthCookies(response: NextResponse) {
   // Same flags as when they were set, so the browser treats them as the same cookies.
-  for (const name of [ACCESS_COOKIE, REFRESH_COOKIE, LEGACY_SESSION_COOKIE]) {
+  for (const name of [ACCESS_COOKIE, REFRESH_COOKIE, REFRESH_ATTEMPT_COOKIE, LEGACY_SESSION_COOKIE]) {
     response.cookies.set(name, "", cookieOptions(0));
   }
 }

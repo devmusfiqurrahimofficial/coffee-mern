@@ -7,6 +7,9 @@ export const ACCESS_COOKIE = "cm_at";
 export const REFRESH_COOKIE = "cm_rt";
 /** Cookie name used before access/refresh tokens existed. Cleared on sight. */
 export const LEGACY_SESSION_COOKIE = "cm_session";
+/** Short-lived marker set when a page triggers a refresh, so it happens at most once in a row. */
+export const REFRESH_ATTEMPT_COOKIE = "cm_rf";
+export const REFRESH_ATTEMPT_SECONDS = 30;
 
 export const ACCESS_TTL_SECONDS = 15 * 60;
 export const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;

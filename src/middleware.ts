@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ACCESS_COOKIE, REFRESH_COOKIE, verifyAccessToken } from "@/lib/tokens";
+import { ACCESS_COOKIE, REFRESH_ATTEMPT_COOKIE, REFRESH_COOKIE, verifyAccessToken } from "@/lib/tokens";
 
 /**
  * Layer 1 of 3 (the route handlers and data-ownership checks are layers 2
@@ -74,6 +74,16 @@ export async function middleware(request: NextRequest) {
 
   if (isApi ? isPublicApi(request.method, pathname) : isPublicPage(pathname)) return NextResponse.next();
 
+  // Without a usable secret no token can ever be valid: say so clearly
+  // instead of sending the browser round in refresh/login circles.
+  if (!hasUsableSecret()) {
+    console.error("JWT_SECRET is missing or shorter than 32 characters. Set it and restart the server.");
+    const error = "The server is not configured for sign-in (JWT_SECRET). Please contact the site owner.";
+    return isApi
+      ? NextResponse.json({ error }, { status: 503 })
+      : new NextResponse(error, { status: 503, headers: { "content-type": "text/plain; charset=utf-8" } });
+  }
+
   const user = await verifyAccessToken(request.cookies.get(ACCESS_COOKIE)?.value);
   if (user) return NextResponse.next();
 
@@ -81,11 +91,20 @@ export async function middleware(request: NextRequest) {
     return NextResponse.json({ error: "Please sign in to continue." }, { status: 401 });
   }
 
+  // Refresh at most once: if the page is still refused right after a
+  // refresh (REFRESH_ATTEMPT_COOKIE is set), go to the login page instead.
   const target = pathname + search;
-  const destination = request.cookies.has(REFRESH_COOKIE)
+  const canRefresh = request.cookies.has(REFRESH_COOKIE) && !request.cookies.has(REFRESH_ATTEMPT_COOKIE);
+  const destination = canRefresh
     ? `/api/auth/refresh?redirect=${encodeURIComponent(target)}`
     : `${pathname.startsWith("/dashboard") ? "/admin/login" : "/auth/login"}?redirect=${encodeURIComponent(target)}`;
-  return NextResponse.redirect(new URL(destination, request.url));
+  const response = NextResponse.redirect(new URL(destination, request.url));
+  if (!canRefresh) response.cookies.delete(REFRESH_ATTEMPT_COOKIE);
+  return response;
+}
+
+function hasUsableSecret(): boolean {
+  return (process.env.JWT_SECRET?.length ?? 0) >= 32;
 }
 
 export const config = {

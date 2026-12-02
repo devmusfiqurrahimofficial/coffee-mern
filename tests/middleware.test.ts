@@ -62,6 +62,23 @@ describe("middleware", () => {
     expect(withRefresh.headers.get("location")).toBe("http://localhost/api/auth/refresh?redirect=%2Fprofile");
   });
 
+  it("refreshes at most once in a row, then goes to login (no redirect loop)", async () => {
+    // Just refreshed (cm_rf set) but the page is still refused: go to login.
+    const again = await middleware(req("/dashboard", { cookie: "cm_rt=abc; cm_rf=1" }));
+    expect(again.headers.get("location")).toBe("http://localhost/admin/login?redirect=%2Fdashboard");
+    expect(again.headers.get("set-cookie")).toMatch(/cm_rf=;/);
+  });
+
+  it("explains a missing JWT_SECRET instead of redirecting", async () => {
+    process.env.JWT_SECRET = "";
+    const page = await middleware(req("/dashboard", { cookie: "cm_rt=abc" }));
+    expect(page.status).toBe(503);
+    expect(page.headers.get("location")).toBeNull();
+    expect((await middleware(req("/api/orders"))).status).toBe(503);
+    // Public pages keep working.
+    expect((await middleware(req("/shop"))).headers.get("x-middleware-next")).toBe("1");
+  });
+
   it("lets a valid access token through and rejects a forged one", async () => {
     const token = await signAccessToken({ userId: "1", email: "a@example.com", role: "customer", sessionId: "f" });
     expect((await middleware(req("/api/orders", { cookie: `cm_at=${token}` }))).headers.get("x-middleware-next")).toBe("1");
