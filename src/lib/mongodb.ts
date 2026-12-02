@@ -21,7 +21,8 @@ function getClient(): Promise<MongoClient> {
     .catch((error: unknown) => {
       // Let the next request retry instead of caching a failed connection.
       globalForMongo._mongoClientPromise = undefined;
-      throw error;
+      console.error("MongoDB connection failed:", error);
+      throw new ApiError(503, "Database is temporarily unavailable. Please try again later.");
     });
 
   return globalForMongo._mongoClientPromise;

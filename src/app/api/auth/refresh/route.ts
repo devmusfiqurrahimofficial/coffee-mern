@@ -2,13 +2,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { ApiError, route } from "@/lib/http";
 import { getDb } from "@/lib/mongodb";
 import { enforceRateLimit } from "@/lib/rateLimit";
-import { clearAuthCookies, REFRESH_COOKIE, setAuthCookies } from "@/lib/session";
+import { clearAuthCookies, REFRESH_COOKIE, requireJwtSecret, setAuthCookies } from "@/lib/session";
 import { cookieOptions, REFRESH_ATTEMPT_COOKIE, REFRESH_ATTEMPT_SECONDS } from "@/lib/tokens";
 import { rotateRefreshToken } from "@/services/refreshTokens";
 import { safeRedirect } from "@/utils/safeRedirect";
 
 async function rotate(request: NextRequest) {
   await enforceRateLimit(request, { key: "refresh", limit: 30, windowMs: 60_000 });
+  requireJwtSecret();
   const token = request.cookies.get(REFRESH_COOKIE)?.value;
   if (!token || token.length > 128) return null;
 
