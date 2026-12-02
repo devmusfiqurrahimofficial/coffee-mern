@@ -6,6 +6,7 @@ import {
   ACCESS_COOKIE,
   ACCESS_TTL_SECONDS,
   cookieOptions,
+  hasUsableJwtSecret,
   LEGACY_SESSION_COOKIE,
   REFRESH_ATTEMPT_COOKIE,
   REFRESH_COOKIE,
@@ -58,8 +59,20 @@ export async function verifySession(token: string | undefined): Promise<SessionU
   return { userId: claims.userId, email: claims.email, role: claims.role, emailVerified: claims.emailVerified };
 }
 
+/** Fails fast with 503 instead of an opaque 500 when JWT_SECRET is missing or too short. */
+export function requireJwtSecret(): void {
+  if (!hasUsableJwtSecret()) {
+    console.error("JWT_SECRET is missing or shorter than 32 characters. Set it and restart the server.");
+    throw new ApiError(
+      503,
+      "The server is not configured for sign-in (JWT_SECRET). Please contact the site owner."
+    );
+  }
+}
+
 /** Sets a fresh access token and the (rotated) refresh token. */
 export async function setAuthCookies(response: NextResponse, issued: IssuedRefresh) {
+  requireJwtSecret();
   const accessToken = await signAccessToken({ ...issued.user, sessionId: issued.family });
   response.cookies.set(ACCESS_COOKIE, accessToken, cookieOptions(ACCESS_TTL_SECONDS));
   response.cookies.set(REFRESH_COOKIE, issued.token, cookieOptions(REFRESH_TTL_SECONDS));

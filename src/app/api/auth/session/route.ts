@@ -9,6 +9,7 @@ import {
   getSessionUser,
   isAdmin,
   REFRESH_COOKIE,
+  requireJwtSecret,
   roleAtSignIn,
   setAuthCookies,
 } from "@/lib/session";
@@ -31,6 +32,7 @@ interface UserDoc {
 export const POST = route(async (request) => {
   await enforceRateLimit(request, { key: "session", limit: 10, windowMs: 60_000 });
   const { idToken } = await readJson(request, sessionSchema);
+  requireJwtSecret();
 
   const identity = await verifyFirebaseIdToken(idToken).catch((error: unknown) => {
     console.error("Firebase token verification unavailable:", error);

@@ -23,6 +23,10 @@ export interface AccessClaims extends SessionUser {
   sessionId: string;
 }
 
+export function hasUsableJwtSecret(): boolean {
+  return (process.env.JWT_SECRET?.length ?? 0) >= 32;
+}
+
 function getKey(): Uint8Array {
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.length < 32) {

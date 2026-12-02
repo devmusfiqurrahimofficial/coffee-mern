@@ -1,8 +1,10 @@
 import { SignJWT } from "jose";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it } from "vitest";
+import { POST as refreshPost } from "@/app/api/auth/refresh/route";
+import { POST as sessionPost } from "@/app/api/auth/session/route";
 import { ApiError } from "@/lib/http";
-import { ACCESS_COOKIE, requireAdmin, requireUser, roleAtSignIn, verifySession } from "@/lib/session";
+import { ACCESS_COOKIE, requireAdmin, requireJwtSecret, requireUser, roleAtSignIn, verifySession } from "@/lib/session";
 import { signAccessToken } from "@/lib/tokens";
 import type { SessionUser } from "@/types";
 
@@ -130,5 +132,31 @@ describe("role at sign-in", () => {
   it("does not trust a UID on a different email", () => {
     process.env.ADMIN_UIDS = "uid-owner";
     expect(roleAtSignIn({ ...owner, email: "attacker@example.com" })).toBe("customer");
+  });
+});
+
+describe("missing or short JWT_SECRET in auth routes", () => {
+  it("fails fast with 503 instead of 500 on session and refresh routes", async () => {
+    process.env.JWT_SECRET = "";
+    expect(() => requireJwtSecret()).toThrow(ApiError);
+
+    const sessionReq = new NextRequest("http://localhost/api/auth/session", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ idToken: "dummy-token" }),
+    });
+    const sessionRes = await sessionPost(sessionReq, { params: Promise.resolve({}) });
+    expect(sessionRes.status).toBe(503);
+    expect(await sessionRes.json()).toEqual({
+      error: "The server is not configured for sign-in (JWT_SECRET). Please contact the site owner.",
+    });
+
+    process.env.JWT_SECRET = "too-short";
+    const refreshReq = new NextRequest("http://localhost/api/auth/refresh", { method: "POST" });
+    const refreshRes = await refreshPost(refreshReq, { params: Promise.resolve({}) });
+    expect(refreshRes.status).toBe(503);
+    expect(await refreshRes.json()).toEqual({
+      error: "The server is not configured for sign-in (JWT_SECRET). Please contact the site owner.",
+    });
   });
 });

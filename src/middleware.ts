@@ -1,5 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ACCESS_COOKIE, REFRESH_ATTEMPT_COOKIE, REFRESH_COOKIE, verifyAccessToken } from "@/lib/tokens";
+import {
+  ACCESS_COOKIE,
+  hasUsableJwtSecret,
+  REFRESH_ATTEMPT_COOKIE,
+  REFRESH_COOKIE,
+  verifyAccessToken,
+} from "@/lib/tokens";
 
 /**
  * Layer 1 of 3 (the route handlers and data-ownership checks are layers 2
@@ -76,7 +82,7 @@ export async function middleware(request: NextRequest) {
 
   // Without a usable secret no token can ever be valid: say so clearly
   // instead of sending the browser round in refresh/login circles.
-  if (!hasUsableSecret()) {
+  if (!hasUsableJwtSecret()) {
     console.error("JWT_SECRET is missing or shorter than 32 characters. Set it and restart the server.");
     const error = "The server is not configured for sign-in (JWT_SECRET). Please contact the site owner.";
     return isApi
@@ -101,10 +107,6 @@ export async function middleware(request: NextRequest) {
   const response = NextResponse.redirect(new URL(destination, request.url));
   if (!canRefresh) response.cookies.delete(REFRESH_ATTEMPT_COOKIE);
   return response;
-}
-
-function hasUsableSecret(): boolean {
-  return (process.env.JWT_SECRET?.length ?? 0) >= 32;
 }
 
 export const config = {
