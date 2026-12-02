@@ -8,7 +8,9 @@ const loadSdks = () =>
     import("firebase/storage"),
     import("firebase/auth"),
     import("./firebase.config"),
-  ]).then(([firestore, storage, authSdk, { app, auth }]) => {
+  ]).then(([firestore, storage, authSdk, { getFirebaseApp, getFirebaseAuth }]) => {
+    const app = getFirebaseApp();
+    const auth = getFirebaseAuth();
     if (!app) throw new Error("Firebase is not configured");
     return { firestore, storage, authSdk, auth, db: firestore.getFirestore(app), bucket: storage.getStorage(app) };
   });

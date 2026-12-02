@@ -10,7 +10,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { useCreateSessionMutation } from "../../redux/api/sessionApi/sessionApi";
-import { auth } from "../../firebase.config";
+import { getFirebaseAuth } from "../../firebase.config";
 import { safeRedirect } from "../../utils/safeRedirect";
 import { useAuth } from "../../hooks/auth";
 
@@ -70,10 +70,10 @@ const Login = () => {
     setLoading(true);
     setMessage({ type: "", text: "" });
     try {
-      if (!auth) {
+      if (!getFirebaseAuth()) {
         throw new Error(FIREBASE_CONFIGURATION_ERROR);
       }
-      const result = await signInWithPopup(auth, provider);
+      const result = await signInWithPopup(getFirebaseAuth(), provider);
 
       if (!result.user?.email) {
         throw new Error("Your Google account has no email.");
@@ -98,10 +98,10 @@ const Login = () => {
     setLoading(true);
     setMessage({ type: "", text: "" });
     try {
-      if (!auth) {
+      if (!getFirebaseAuth()) {
         throw new Error(FIREBASE_CONFIGURATION_ERROR);
       }
-      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const userCredential = await signInWithEmailAndPassword(getFirebaseAuth(), email, password);
 
       await startSession(userCredential.user);
 

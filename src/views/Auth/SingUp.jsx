@@ -5,7 +5,7 @@ import { createUserWithEmailAndPassword, sendEmailVerification, updateProfile } 
 import { useForm } from 'react-hook-form';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { auth } from '../../firebase.config';
+import { getFirebaseAuth } from "../../firebase.config";
 import { useState } from 'react';
 
 const getErrorText = (error) => {
@@ -36,16 +36,16 @@ const SingUp = () => {
      const { name, email, password } = data;
     setLoading(true);
     setMessage({ type: "", text: "" });
-    createUserWithEmailAndPassword(auth, email, password)
+    createUserWithEmailAndPassword(getFirebaseAuth(), email, password)
     .then((userCredential) => {
       const user = userCredential.user;
       if (user && user.uid) {
-        return updateProfile(auth.currentUser, { displayName: name });
+        return updateProfile(getFirebaseAuth().currentUser, { displayName: name });
       }
     })
     // Orders placed as a guest only show up once the email is verified, so
     // send the link right away. A failed send must not block sign-up.
-    .then(() => sendEmailVerification(auth.currentUser).catch(() => {}))
+    .then(() => sendEmailVerification(getFirebaseAuth().currentUser).catch(() => {}))
     .then(() => {
       setMessage({ type: "success", text: "Account created successfully!" });
       setLoading(false);

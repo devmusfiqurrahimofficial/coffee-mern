@@ -15,7 +15,7 @@ import {
 
 const logo = "/assets/image/logo.png";
 
-import { auth } from "../../firebase.config";
+import { getFirebaseAuth } from "../../firebase.config";
 import { useCreateSessionMutation, useEndSessionMutation } from "../../redux/api/sessionApi/sessionApi";
 import { safeRedirect } from "../../utils/safeRedirect";
 
@@ -67,14 +67,14 @@ const AdminLogin = () => {
 
     setLoading(true);
     try {
-      if (!auth) throw new Error("Login is unavailable because Firebase is not configured.");
-      const credential = await signInWithEmailAndPassword(auth, email.trim(), password);
+      if (!getFirebaseAuth()) throw new Error("Login is unavailable because Firebase is not configured.");
+      const credential = await signInWithEmailAndPassword(getFirebaseAuth(), email.trim(), password);
 
       // The server decides who is an admin; the client never sees the list.
       const { user } = await createSession(await credential.user.getIdToken()).unwrap();
       if (user?.role !== "admin") {
         await endSession().unwrap().catch(() => {});
-        await signOut(auth);
+        await signOut(getFirebaseAuth());
         setMessage({
           type: "error",
           text: "This account does not have admin access to the dashboard.",

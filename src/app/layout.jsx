@@ -1,6 +1,11 @@
 import "./globals.css";
 import StoreProvider from "../providers/StoreProvider";
 import { BASE_OPEN_GRAPH, getSiteUrl } from "../lib/siteUrl";
+import { loadInitialData } from "../services/initialData";
+
+// Pages are static and refreshed in the background every 5 minutes, or at
+// once when an admin edits products, content or settings (cache tags).
+export const revalidate = 300;
 
 const siteUrl = getSiteUrl();
 
@@ -67,7 +72,8 @@ const stripExtensionAttrs = `(function () {
 
 const isDev = process.env.NODE_ENV === "development";
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const initialData = await loadInitialData();
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
@@ -79,7 +85,7 @@ export default function RootLayout({ children }) {
         className="min-h-screen bg-[var(--color-bg)] text-[var(--color-text)]"
         suppressHydrationWarning
       >
-        <StoreProvider>{children}</StoreProvider>
+        <StoreProvider initialData={initialData}>{children}</StoreProvider>
       </body>
     </html>
   );

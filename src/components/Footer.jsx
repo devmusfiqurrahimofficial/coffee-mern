@@ -1,20 +1,20 @@
-"use client";
-
+// Server Component: CMS content comes in as a prop, so no JavaScript is sent.
 import Link from "next/link";
 import FooterColumn from "./uiElements/FooterColumn";
-import { useSection } from "../hooks/useSection";
+import { resolveSection } from "../content/sections";
 
 const logo = "/assets/image/logo-2.png";
 const facebook = "/assets/image/facebook.png";
 const insta = "/assets/image/insta.png";
 const pinterest = "/assets/image/pinterest.png";
 
-const Footer = () => {
-  const brand = useSection("footer", "about");
-  const col1 = useSection("footer", "column1");
-  const col2 = useSection("footer", "column2");
-  const col3 = useSection("footer", "column3");
-  const bottom = useSection("footer", "bottom");
+const Footer = ({ content }) => {
+  const section = (id) => resolveSection(content, "footer", id);
+  const brand = section("about");
+  const col1 = section("column1");
+  const col2 = section("column2");
+  const col3 = section("column3");
+  const bottom = section("bottom");
 
   const column1Links = (col1.links || "About\nContact\nLocations\nProducts\nBrands\nBlogs").split("\n").filter(Boolean);
   const column2Links = (col2.links || "New Products\nBest Selling\nGift Shop\nCoffee\nDiscount Coupons").split("\n").filter(Boolean);

@@ -2,7 +2,8 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const WISHLIST_KEY = "wishlist";
 
-const loadWishlist = () => {
+/** Reads the saved wishlist. Call after mount only (the server has no localStorage). */
+export const loadWishlist = () => {
   if (typeof window === "undefined") return [];
   try {
     const saved = JSON.parse(localStorage.getItem(WISHLIST_KEY));
@@ -23,8 +24,10 @@ const persistWishlist = (items) => {
 
 const wishlistSlice = createSlice({
   name: "wishlist",
+  // Starts empty on both server and client so the first render matches;
+  // StoreProvider loads the saved list right after hydration.
   initialState: {
-    items: loadWishlist(),
+    items: [],
   },
   reducers: {
     addToWishlist: (state, action) => {
@@ -57,6 +60,10 @@ const wishlistSlice = createSlice({
       persistWishlist(state.items);
     },
 
+    hydrateWishlist: (state, action) => {
+      state.items = Array.isArray(action.payload) ? action.payload : [];
+    },
+
     clearWishlist: (state) => {
       state.items = [];
       persistWishlist(state.items);
@@ -69,6 +76,7 @@ export const {
   removeFromWishlist,
   toggleWishlist,
   clearWishlist,
+  hydrateWishlist,
 } = wishlistSlice.actions;
 
 export const selectWishlistItems = (state) => state.wishlist.items;

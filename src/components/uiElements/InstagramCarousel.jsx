@@ -2,15 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import AppImage from "../AppImage";
+import { initCarouselWhenVisible } from "../../utils/carousel";
 
 export default function InstagramCarousel({ posts = [] }) {
   const carouselRef = useRef(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
-      import("preline/preline").then(() => {
-        window.HSStaticMethods?.autoInit?.();
-      }).catch(() => {});
+      const stopObserving = initCarouselWhenVisible(carouselRef.current);
 
       const handleKey = (e) => {
         if (!carouselRef.current) return;
@@ -22,7 +21,10 @@ export default function InstagramCarousel({ posts = [] }) {
       };
 
       window.addEventListener('keydown', handleKey);
-      return () => window.removeEventListener('keydown', handleKey);
+      return () => {
+        stopObserving();
+        window.removeEventListener('keydown', handleKey);
+      };
     }
   }, []);
 

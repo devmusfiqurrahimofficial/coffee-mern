@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import {
@@ -202,22 +202,39 @@ const Pagination = ({ page, totalPages, onChange }) => {
   );
 };
 
+// Reads ?search= from the URL. Kept in its own component (inside Suspense)
+// so only this invisible part waits for the browser, and the product grid
+// itself is rendered on the server.
+const SearchParamSync = ({ onChange }) => {
+  const searchParams = useSearchParams();
+  const value = searchParams?.get("search") || "";
+  useEffect(() => {
+    onChange(value);
+  }, [value, onChange]);
+  return null;
+};
+
 // Shop page
 const Shop = ({ setCartOpen }) => {
   const dispatch = useDispatch();
   const { totalQuantity } = useSelector((state) => state.cart);
 
-  const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
-  const query = searchParams ? searchParams.get("search") || "" : "";
+  const [query, setQuery] = useState("");
 
   const [activeCategory, setActiveCategory] = useState("All");
   const [sort, setSort] = useState("featured");
   const [page, setPage] = useState(1);
 
+  // Runs on load and whenever the URL's ?search= changes (e.g. from the nav search).
+  const syncQueryFromUrl = useCallback((value) => {
+    setQuery(value);
+    setPage(1);
+  }, []);
+
   const updateQuery = (value) => {
-    const nextParams = new URLSearchParams(searchParams ? searchParams.toString() : "");
+    const nextParams = new URLSearchParams(window.location.search);
     if (value) {
       nextParams.set("search", value);
     } else {
@@ -333,6 +350,9 @@ const Shop = ({ setCartOpen }) => {
 
   return (
     <div className="min-h-screen">
+      <Suspense fallback={null}>
+        <SearchParamSync onChange={syncQueryFromUrl} />
+      </Suspense>
       <div className="mx-auto max-w-[1400px] px-5 py-12 md:px-10 md:py-16">
         {/* Page header */}
         <header className="mb-10">

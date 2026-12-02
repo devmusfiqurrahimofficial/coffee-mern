@@ -15,7 +15,7 @@ import { clearWishlist } from "../redux/features/wishlistSlice/wishlistSlice";
 const loadFirebaseAuth = () =>
   Promise.all([import("firebase/auth"), import("../firebase.config")]).then(([sdk, config]) => ({
     ...sdk,
-    auth: config.auth,
+    auth: config.getFirebaseAuth(),
   }));
 
 /**

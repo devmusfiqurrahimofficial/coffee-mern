@@ -62,4 +62,11 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+// `ANALYZE=true npm run build` opens a size report of every JS bundle.
+// The analyzer is a dev dependency, so it is only loaded when asked for.
+const withAnalyzer =
+  process.env.ANALYZE === "true"
+    ? (await import("@next/bundle-analyzer")).default({ enabled: true })
+    : (config) => config;
+
+export default withAnalyzer(nextConfig);

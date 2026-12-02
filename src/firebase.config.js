@@ -1,4 +1,4 @@
-import { initializeApp, getApps } from "firebase/app";
+import { getApps, initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 
 // Next.js only exposes NEXT_PUBLIC_* variables to the browser, and they must
@@ -14,12 +14,23 @@ const firebaseConfig = {
 
 export const isFirebaseConfigured = Object.values(firebaseConfig).every(Boolean);
 
-export const app =
-  typeof window !== "undefined" && isFirebaseConfigured
-    ? getApps()[0] ?? initializeApp(firebaseConfig)
-    : null;
+// Firebase starts on first use, not on import. Starting Auth opens a hidden
+// iframe and downloads ~130 KB, and Next.js loads this module early when it
+// prefetches the login page, so starting it on import slowed every page.
+let authInstance = null;
 
-export const auth = app ? getAuth(app) : null;
+/** The Firebase app, or null on the server / when Firebase isn't configured. */
+export function getFirebaseApp() {
+  if (typeof window === "undefined" || !isFirebaseConfigured) return null;
+  return getApps()[0] ?? initializeApp(firebaseConfig);
+}
 
-// Firestore and Storage live in firebase.profile.js: only the profile page
-// uses them, and importing them here added ~90 kB to every page.
+/** The Firebase Auth instance, or null on the server / when not configured. */
+export function getFirebaseAuth() {
+  const app = getFirebaseApp();
+  if (!app) return null;
+  authInstance ??= getAuth(app);
+  return authInstance;
+}
+
+// Firestore and Storage live in firebase.profile.js: only the profile page uses them.

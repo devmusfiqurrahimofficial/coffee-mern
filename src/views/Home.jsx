@@ -1,5 +1,6 @@
-"use client";
-
+// Server Component: the static sections are rendered on the server and send
+// no JavaScript. Only FeaturedProducts, ExploreProducts and InstagramCarousel
+// are Client Components.
 import HeroArea from "../components/uiElements/HeroArea";
 import CoffeeVerticals from "../components/uiElements/CoffeeVerticals";
 import FeaturedProducts from "../components/uiElements/FeaturedProducts";
@@ -7,17 +8,18 @@ import ProductCategories from "../components/uiElements/ProductCategory/ProductC
 import ExploreProducts from "../components/uiElements/ExploreProducts";
 import HeroArea2 from "../components/uiElements/HeroArea2";
 import InstagramCarousel from "../components/uiElements/InstagramCarousel";
-import { useSection } from "../hooks/useSection";
+import { resolveSection } from "../content/sections";
 
-const Home = () => {
-  const hero1 = useSection("home", "hero1");
-  const featured = useSection("home", "featured");
-  const verticals = useSection("home", "verticals");
-  const hero2 = useSection("home", "hero2");
-  const categories = useSection("home", "categories");
-  const explore = useSection("home", "explore");
-  const b2b = useSection("home", "b2b");
-  const instagram = useSection("home", "instagram");
+const Home = ({ content }) => {
+  const section = (id) => resolveSection(content, "home", id);
+  const hero1 = section("hero1");
+  const featured = section("featured");
+  const verticals = section("verticals");
+  const hero2 = section("hero2");
+  const categories = section("categories");
+  const explore = section("explore");
+  const b2b = section("b2b");
+  const instagram = section("instagram");
 
   const verticalCards = [
     {
@@ -101,7 +103,7 @@ const Home = () => {
            buttonPath={b2b.buttonPath}
            image={b2b.image}
          />
-        <InstagramCarousel posts={instagramPosts} />;
+        <InstagramCarousel posts={instagramPosts} />
     </div>
   )
 }

@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
+import { initCarouselWhenVisible } from "../../utils/carousel";
 
 const coffeeBag = "/assets/image/coffee-bag.webp";
 const coffeeCup = "/assets/image/coffee-cup.webp";
@@ -10,11 +11,11 @@ const productThree = "/assets/image/product-three.webp";
 export default function ExploreProducts({ eyebrow, title, accent, description, buttonText, images = [] }) {
   const carouselImages = images.length > 0 ? images : [coffeeBag, coffeeCup, productThree];
 
+  const sectionRef = useRef(null);
+
   useEffect(() => {
     if (typeof window !== "undefined") {
-      import("preline/preline").then(() => {
-        window.HSStaticMethods?.autoInit?.();
-      }).catch(() => {});
+      const stopObserving = initCarouselWhenVisible(sectionRef.current);
 
       const handleKey = (e) => {
         if (e.key === "ArrowLeft") {
@@ -25,12 +26,15 @@ export default function ExploreProducts({ eyebrow, title, accent, description, b
       };
 
       window.addEventListener("keydown", handleKey);
-      return () => window.removeEventListener("keydown", handleKey);
+      return () => {
+        stopObserving();
+        window.removeEventListener("keydown", handleKey);
+      };
     }
   }, []);
 
   return (
-    <section className="py-20 md:py-24">
+    <section ref={sectionRef} className="py-20 md:py-24">
       <div className="mx-auto max-w-[1400px] px-4">
         <div className="flex flex-col lg:flex-row items-start gap-12">
           <div className="flex-1 max-w-[480px] animate-slide-up stagger-1">

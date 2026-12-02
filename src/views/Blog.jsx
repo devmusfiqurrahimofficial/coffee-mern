@@ -451,12 +451,14 @@ export default function Blog() {
               <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                 <Link
                   href="/auth/login"
+                  prefetch={false}
                   className="rounded-full bg-[var(--color-text)] px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-white shadow-lg shadow-[var(--color-text)]/10 transition hover:bg-[var(--color-accent)] hover:shadow-[var(--color-accent)]/30"
                 >
                   Login to continue
                 </Link>
                 <Link
                   href="/auth/register"
+                  prefetch={false}
                   className="rounded-full border border-[var(--color-text)]/20 px-8 py-3.5 text-xs font-bold uppercase tracking-[0.2em] text-[var(--color-text)] transition hover:border-[var(--color-accent)] hover:text-[var(--color-accent)]"
                 >
                   Create an account
