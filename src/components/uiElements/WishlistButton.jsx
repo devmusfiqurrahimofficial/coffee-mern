@@ -4,20 +4,20 @@ import { HeartIcon } from "@heroicons/react/24/solid";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
 import { selectIsWishlisted, toggleWishlist } from "../../redux/features/wishlistSlice/wishlistSlice";
-import { useAuth } from "../../hooks/auth";
+import { useSiteUser } from "../../hooks/auth";
 import Tooltip from "./Tooltip";
 
 const WishlistButton = ({ product, className = "" }) => {
   const dispatch = useDispatch();
   const router = useRouter();
-  const { user, loading } = useAuth();
+  const { session, loading } = useSiteUser();
   const isWishlisted = useSelector(selectIsWishlisted(product._id || product.id));
 
   const handleClick = (event) => {
     event.preventDefault();
     event.stopPropagation();
 
-    if (loading || !user) {
+    if (loading || !session) {
       router.push("/auth/login");
       return;
     }

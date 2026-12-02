@@ -2,13 +2,14 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "../hooks/auth";
+import { useSiteUser } from "../hooks/auth";
 import { splitAccent, useSection } from "../hooks/useSection";
 import {
   useAddBlogMutation,
   useGetBlogsQuery,
   useUploadBlogCoverMutation,
 } from "../redux/api/blogsApi/blogsApi";
+import AppImage from "../components/AppImage";
 
 const MAX_COVER_IMAGE_SIZE = 5 * 1024 * 1024;
 const BLOG_POLLING_INTERVAL_MS = 10_000;
@@ -72,7 +73,7 @@ function BlogCard({ blog, featured = false }) {
           {/* Image */}
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-[#DDD8CB]">
             {blog.image ? (
-              <img
+              <AppImage sizes="(min-width: 1024px) 50vw, 100vw" width={1200} height={900}
                 src={blog.image}
                 alt={blog.title}
                 className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-[1.05]"
@@ -134,7 +135,7 @@ function BlogCard({ blog, featured = false }) {
         {/* Image */}
         <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-[#DDD8CB]">
           {blog.image ? (
-            <img
+            <AppImage sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" width={1200} height={750}
               loading="lazy"
               decoding="async"
               src={blog.image}
@@ -197,7 +198,7 @@ export default function Blog() {
   });
   const [addBlog, { isLoading: isSubmitting }] = useAddBlogMutation();
   const [uploadBlogCover] = useUploadBlogCoverMutation();
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useSiteUser();
   const hero = useSection("blog", "hero");
   const stories = useSection("blog", "stories");
 
@@ -299,10 +300,9 @@ export default function Blog() {
     <div className="min-h-screen bg-[#EAE7DE] font-sans text-[var(--color-text)]">
       {/* ================= HERO ================= */}
       <section className="relative isolate flex min-h-[570px] items-center overflow-hidden sm:min-h-[660px]">
-        <div
-          className="absolute inset-0 z-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: `url(${hero.image})` }}
-        />
+        <div className="absolute inset-0 z-0">
+          <AppImage src={hero.image} alt="" fill priority sizes="100vw" className="object-cover object-center" />
+        </div>
         <div className="absolute inset-0 z-10 bg-gradient-to-r from-black/90 via-black/70 to-black/20" />
         <div className="absolute inset-x-0 bottom-0 z-10 h-40 bg-gradient-to-t from-[#EAE7DE]/40 to-transparent" />
 

@@ -24,6 +24,15 @@ const contentSecurityPolicy = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  images: {
+    formats: ["image/avif", "image/webp"],
+    // Uploaded images never change (each upload gets a new id), so resized
+    // copies can be cached for a long time.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
+    deviceSizes: [384, 640, 828, 1080, 1280, 1600],
+    imageSizes: [48, 96, 128, 256],
+    localPatterns: [{ pathname: "/assets/**" }, { pathname: "/api/images/**" }],
+  },
   async headers() {
     return [
       {
@@ -38,6 +47,12 @@ const nextConfig = {
           // Lets the Firebase sign-in popup report back to this window.
           { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
         ],
+      },
+      {
+        // Files in public/assets can be replaced under the same name, so they
+        // are cached for a day (not forever) and refreshed in the background.
+        source: "/assets/:path*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
     ];
   },

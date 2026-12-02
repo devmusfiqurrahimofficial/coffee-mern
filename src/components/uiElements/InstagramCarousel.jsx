@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import AppImage from "../AppImage";
 
 export default function InstagramCarousel({ posts = [] }) {
   const carouselRef = useRef(null);
@@ -60,7 +61,7 @@ export default function InstagramCarousel({ posts = [] }) {
                   rel="noreferrer"
                   className="group block h-full w-full overflow-hidden rounded-lg"
                 >
-                  <img
+                  <AppImage sizes="(min-width: 768px) 25vw, 50vw"
                     loading="lazy"
                     decoding="async"
                     src={post.image}

@@ -1,3 +1,5 @@
+import AppImage from "../AppImage";
+
 export default function CoffeeVerticals({ eyebrow, title, accent, cards }) {
   return (
     <section className="px-4 py-12 md:px-10 max-w-[1400px] mx-auto md:py-20">
@@ -23,7 +25,7 @@ export default function CoffeeVerticals({ eyebrow, title, accent, cards }) {
               key={card.title}
               className={`group relative overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-black/10 ${card.className || ""}`}
             >
-              <img
+              <AppImage sizes="(min-width: 768px) 33vw, 100vw"
                 src={card.image}
                 alt={card.title}
                 className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"

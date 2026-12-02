@@ -3,9 +3,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { updateProfile } from "firebase/auth";
-import { doc, getDoc, setDoc } from "firebase/firestore";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import {
   ArrowLeftOnRectangleIcon,
   CheckCircleIcon,
@@ -21,8 +18,7 @@ import {
   XCircleIcon,
 } from "@heroicons/react/24/solid";
 import { useAuth, useSignOut } from "../hooks/auth";
-import { auth } from "../firebase.config";
-import { db, storage } from "../firebase.profile";
+import { getProfileDoc, saveProfile, uploadProfilePhoto } from "../firebase.profile";
 import { useDispatch, useSelector } from "react-redux";
 import { useGetOrdersQuery } from "../redux/api/ordersApi/ordersApi";
 import {
@@ -113,10 +109,9 @@ const Profile = () => {
   // Load the stored profile once per session (async, so no cascading render)
   if (user && !profileLoaded) {
     setProfileLoaded(true);
-    getDoc(doc(db, "users", user.uid))
-      .then((snapshot) => {
-        if (snapshot.exists()) {
-          const data = snapshot.data();
+    getProfileDoc(user.uid)
+      .then((data) => {
+        if (data) {
           setForm({
             name: data.displayName || user.displayName || "",
             phone: data.phone || "",
@@ -156,9 +151,8 @@ const Profile = () => {
 
   const loadProfile = async () => {
     try {
-      const snapshot = await getDoc(doc(db, "users", user.uid));
-      if (snapshot.exists()) {
-        const data = snapshot.data();
+      const data = await getProfileDoc(user.uid);
+      if (data) {
         setForm({
           name: data.displayName || user.displayName || "",
           phone: data.phone || "",
@@ -208,29 +202,16 @@ const Profile = () => {
     try {
       let photoURL = user.photoURL || "";
       if (photoFile) {
-        const storageRef = ref(storage, `profiles/${user.uid}`);
-        await uploadBytes(storageRef, photoFile);
-        photoURL = await getDownloadURL(storageRef);
+        photoURL = await uploadProfilePhoto(user.uid, photoFile);
       }
 
-      await updateProfile(auth.currentUser, {
+      await saveProfile(user.uid, {
         displayName: form.name.trim(),
-        photoURL: photoURL || null,
+        photoURL,
+        email: user.email,
+        phone: form.phone.trim(),
+        bio: form.bio.trim(),
       });
-
-      await setDoc(
-        doc(db, "users", user.uid),
-        {
-          uid: user.uid,
-          displayName: form.name.trim(),
-          email: user.email,
-          phone: form.phone.trim(),
-          bio: form.bio.trim(),
-          photoURL,
-          updatedAt: new Date().toISOString(),
-        },
-        { merge: true }
-      );
 
       setPhotoFile(null);
       setPhotoPreview("");

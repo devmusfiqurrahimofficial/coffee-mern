@@ -61,6 +61,30 @@ async function readBodyWithLimit(request: Request, limit: number): Promise<Buffe
   return Buffer.concat(chunks);
 }
 
+const MAX_STORED_DIMENSION = 1600;
+
+/**
+ * Re-encodes uploads as WebP, at most 1600 px on the longest side. A 5 MB
+ * phone photo becomes ~200 KB, and EXIF data (such as GPS location) is
+ * removed. GIFs are kept as they are so animations survive. If re-encoding
+ * fails, the original (already type-checked) bytes are stored.
+ */
+async function compressImage(data: Buffer, contentType: string): Promise<{ data: Buffer; contentType: string }> {
+  if (contentType === "image/gif") return { data, contentType };
+  try {
+    const { default: sharp } = await import("sharp");
+    const output = await sharp(data, { limitInputPixels: 50_000_000 })
+      .rotate()
+      .resize({ width: MAX_STORED_DIMENSION, height: MAX_STORED_DIMENSION, fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 80 })
+      .toBuffer();
+    return output.length < data.length ? { data: output, contentType: "image/webp" } : { data, contentType };
+  } catch (error) {
+    console.warn("Image compression skipped:", (error as Error).message);
+    return { data, contentType };
+  }
+}
+
 export async function saveUploadedImage(request: Request, bucket: Bucket): Promise<NextResponse> {
   const declaredSize = Number(request.headers.get("content-length"));
   if (declaredSize > MAX_IMAGE_BYTES) throw new ApiError(413, "Images must be 5 MB or smaller.");
@@ -68,12 +92,15 @@ export async function saveUploadedImage(request: Request, bucket: Bucket): Promi
   const data = await readBodyWithLimit(request, MAX_IMAGE_BYTES);
   if (data.length === 0) throw new ApiError(400, "An image file is required.");
 
-  const contentType = detectImageType(data);
-  if (!contentType) throw new ApiError(415, "Only JPEG, PNG, WebP and GIF images are allowed.");
+  const detectedType = detectImageType(data);
+  if (!detectedType) throw new ApiError(415, "Only JPEG, PNG, WebP and GIF images are allowed.");
 
+  const stored = await compressImage(data, detectedType);
   const id = randomUUID();
   const db = await getDb();
-  await db.collection<StoredImage>(bucket.collection).insertOne({ _id: id, data, contentType, createdAt: new Date() });
+  await db
+    .collection<StoredImage>(bucket.collection)
+    .insertOne({ _id: id, data: stored.data, contentType: stored.contentType, createdAt: new Date() });
 
   return NextResponse.json({ image: `${bucket.prefix}/${id}` }, { status: 201 });
 }

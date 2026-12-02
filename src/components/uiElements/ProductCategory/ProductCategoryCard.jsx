@@ -1,3 +1,5 @@
+import AppImage from "../../AppImage";
+
 export default function ProductCategoryCard({
   title,
   image,
@@ -9,7 +11,7 @@ export default function ProductCategoryCard({
       className={`group relative h-[400px] overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-black/10 ${className}`}
     >
       {image2 && (
-        <img
+        <AppImage sizes="(min-width: 768px) 33vw, 100vw"
           loading="lazy"
           decoding="async"
           src={image2}
@@ -20,7 +22,7 @@ export default function ProductCategoryCard({
       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
       {/* Product image */}
-      <img
+      <AppImage sizes="(min-width: 768px) 20vw, 55vw"
         loading="lazy"
         decoding="async"
         src={image}

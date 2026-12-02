@@ -1,43 +1,94 @@
 "use client";
 
-import { onAuthStateChanged, signOut } from "firebase/auth";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
-import { auth } from "../firebase.config";
 import { baseApi } from "../redux/api/baseApi";
-import { useEndAllSessionsMutation, useEndSessionMutation } from "../redux/api/sessionApi/sessionApi";
+import {
+  useEndAllSessionsMutation,
+  useEndSessionMutation,
+  useGetSessionQuery,
+} from "../redux/api/sessionApi/sessionApi";
 import { clearWishlist } from "../redux/features/wishlistSlice/wishlistSlice";
 
-export const useAuth = () => {
+// The Firebase SDK (~100 KB plus an auth iframe) is loaded on demand, so
+// pages that never need it, and guests, don't download it.
+const loadFirebaseAuth = () =>
+  Promise.all([import("firebase/auth"), import("../firebase.config")]).then(([sdk, config]) => ({
+    ...sdk,
+    auth: config.auth,
+  }));
+
+/**
+ * The Firebase user (for name, photo and ID tokens).
+ * Pass `{ enabled: false }` to skip loading Firebase entirely.
+ */
+export const useAuth = ({ enabled = true } = {}) => {
   const [user, setUser] = useState(null);
-  // Always start as "loading" so the server render and the first client
-  // render match, and nothing treats the user as logged out before Firebase
-  // has restored the session.
+  // Start as "loading" so the server render and the first client render
+  // match, and nothing treats the user as logged out before Firebase has
+  // restored the session.
   const [loading, setLoading] = useState(true);
   const wasSignedIn = useRef(false);
 
   useEffect(() => {
-    if (!auth) {
-      // Firebase isn't configured: there's no session to wait for.
-      const id = setTimeout(() => setLoading(false), 0);
+    let unsubscribe = () => {};
+    let cancelled = false;
+
+    if (!enabled) {
+      const id = setTimeout(() => {
+        setUser(null);
+        setLoading(false);
+      }, 0);
       return () => clearTimeout(id);
     }
 
-    return onAuthStateChanged(auth, (currentUser) => {
-      if (wasSignedIn.current && !currentUser) {
-        try {
-          localStorage.removeItem("wishlist");
-        } catch {
-          // storage unavailable — ignore
+    loadFirebaseAuth()
+      .then(({ auth, onAuthStateChanged }) => {
+        if (cancelled) return;
+        if (!auth) {
+          // Firebase isn't configured: there's no session to wait for.
+          setLoading(false);
+          return;
         }
-      }
-      wasSignedIn.current = Boolean(currentUser);
-      setUser(currentUser);
-      setLoading(false);
-    });
-  }, []);
+        unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+          if (wasSignedIn.current && !currentUser) {
+            try {
+              localStorage.removeItem("wishlist");
+            } catch {
+              // storage unavailable — ignore
+            }
+          }
+          wasSignedIn.current = Boolean(currentUser);
+          setUser(currentUser);
+          setLoading(false);
+        });
+      })
+      .catch(() => !cancelled && setLoading(false));
+
+    return () => {
+      cancelled = true;
+      unsubscribe();
+    };
+  }, [enabled]);
 
   return { user, loading };
+};
+
+/**
+ * For storefront UI (nav, wishlist): asks the server whether there is a
+ * session first, and only loads Firebase for signed-in visitors.
+ * `session` is `{ email, role }` from the server; `user` is the Firebase user.
+ */
+export const useSiteUser = () => {
+  const { data, isLoading: sessionLoading } = useGetSessionQuery();
+  const session = data?.user ?? null;
+  const { user, loading: firebaseLoading } = useAuth({ enabled: Boolean(session) });
+
+  return {
+    session,
+    user: session ? user : null,
+    loading: sessionLoading || (Boolean(session) && firebaseLoading),
+  };
 };
 
 /**
@@ -49,12 +100,14 @@ export const useSignOut = () => {
   const [endSession] = useEndSessionMutation();
   const [endAllSessions] = useEndAllSessionsMutation();
 
-  return useCallback(async ({ everywhere = false } = {}) => {
-    await (everywhere ? endAllSessions() : endSession())
-      .unwrap()
-      .catch(() => {});
-    if (auth) await signOut(auth);
-    dispatch(clearWishlist());
-    dispatch(baseApi.util.resetApiState());
-  }, [dispatch, endSession, endAllSessions]);
+  return useCallback(
+    async ({ everywhere = false } = {}) => {
+      await (everywhere ? endAllSessions() : endSession()).unwrap().catch(() => {});
+      const { auth, signOut } = await loadFirebaseAuth();
+      if (auth) await signOut(auth);
+      dispatch(clearWishlist());
+      dispatch(baseApi.util.resetApiState());
+    },
+    [dispatch, endSession, endAllSessions]
+  );
 };

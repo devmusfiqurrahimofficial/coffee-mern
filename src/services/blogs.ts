@@ -1,6 +1,9 @@
 import type { ObjectId } from "mongodb";
 import { toImageUrl } from "@/utils/imageUrl";
 
+/** Cache tag for blog data used by server-rendered pages. */
+export const BLOGS_CACHE_TAG = "blogs";
+
 export interface BlogDoc {
   _id: ObjectId;
   title: string;

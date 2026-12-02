@@ -15,6 +15,7 @@ import {
   increaseQuantity,
   removeFromCart,
 } from "../redux/features/cartSlice/cartSlice";
+import AppImage from "./AppImage";
 
 const currency = (value) => `৳${Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 
@@ -86,7 +87,7 @@ const CartDrawer = ({ open, onClose }) => {
                   key={item.id}
                   className="flex gap-4 rounded-2xl bg-white p-3 shadow-sm"
                 >
-                  <img
+                  <AppImage sizes="80px" width={160} height={160}
                     src={item.image}
                     alt={item.name}
                     className="h-20 w-20 flex-shrink-0 rounded-xl object-cover"

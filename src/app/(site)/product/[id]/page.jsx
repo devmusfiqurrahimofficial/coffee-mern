@@ -2,6 +2,12 @@ import ProductPage from "../../../../views/ProductPage";
 import { openGraphWithImage } from "../../../../lib/siteUrl";
 import { loadProductForPage } from "../../../../services/pageData";
 
+// ISR: each product page is rendered on its first visit, then served from
+// the cache. It is rebuilt after 5 minutes, or immediately when an admin
+// changes it (cache tags in services/pageData.ts).
+export const revalidate = 300;
+export const generateStaticParams = async () => [];
+
 const FALLBACK_TITLE = "Product Details - Coffee Mern";
 
 export async function generateMetadata({ params }) {

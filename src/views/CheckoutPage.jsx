@@ -24,6 +24,7 @@ import { clearCart } from "../redux/features/cartSlice/cartSlice";
 import { usePlaceOrderMutation } from "../redux/api/ordersApi/ordersApi";
 import { useGetSettingsQuery } from "../redux/api/settingsApi/settingsApi";
 import OrderConfirmation from "../components/uiElements/OrderConfirmation";
+import AppImage from "../components/AppImage";
 
 const currency = (value) =>
   `\u09f3${Number(value || 0).toLocaleString("en-US", {
@@ -122,7 +123,7 @@ const OrderSummary = ({ items, subtotal, shipping, total }) => (
     <div className="max-h-72 space-y-4 overflow-y-auto px-6 py-5">
       {items.map((item) => (
         <div key={item.id} className="flex gap-3">
-          <img
+          <AppImage sizes="64px" width={128} height={128}
             src={item.image}
             alt={item.name}
             className="h-16 w-16 flex-shrink-0 rounded-xl border border-black/5 object-cover"

@@ -1,11 +1,13 @@
 import Link from "next/link";
+import AppImage from "../AppImage";
 
-const HeroArea = ({ p, title, path, description, buttonText, bg, accentText = false }) => {
+const HeroArea = ({ p, title, path, description, buttonText, bg, accentText = false, priority = false }) => {
   return (
     <section
-      className="relative max-w-[1400px] mx-auto rounded-[36px] overflow-hidden text-white min-h-[600px] flex items-center bg-cover bg-center"
-      style={{ backgroundImage: `url(${bg})` }}
+      className="relative max-w-[1400px] mx-auto rounded-[36px] overflow-hidden text-white min-h-[600px] flex items-center"
     >
+      {/* A real <img> (not a CSS background) so the browser can find and prioritise it. */}
+      <AppImage src={bg} alt="" fill priority={priority} sizes="(min-width: 1400px) 1400px, 100vw" className="object-cover object-center" />
       <div className="absolute inset-0 bg-gradient-to-t from-[#0f0f0f]/90 via-black/40 to-transparent" />
       <div className="absolute inset-0 bg-[#000]/20" />
       <div className="absolute top-[-10%] left-[-10%] w-[400px] h-[400px] rounded-full bg-[var(--color-primary)]/20 blur-[120px] pointer-events-none" />

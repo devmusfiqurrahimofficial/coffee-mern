@@ -1,10 +1,11 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { intParam, readJson, route } from "@/lib/http";
 import { getDb } from "@/lib/mongodb";
 import { MAX_PAGE } from "@/lib/pagination";
 import { getSessionUser, isAdmin, requireAdmin } from "@/lib/session";
 import { blogCreateSchema } from "@/lib/validations";
-import { BLOG_PREVIEW_PROJECTION, toBlogResponse, type BlogDoc } from "@/services/blogs";
+import { BLOG_PREVIEW_PROJECTION, BLOGS_CACHE_TAG, toBlogResponse, type BlogDoc } from "@/services/blogs";
 
 const PUBLIC_ALL_LIMIT = 200;
 
@@ -66,6 +67,7 @@ export const POST = route(async (request) => {
   };
   const db = await getDb();
   const { insertedId } = await db.collection("blogs").insertOne(blog);
+  revalidateTag(BLOGS_CACHE_TAG);
 
   return NextResponse.json(toBlogResponse({ ...blog, _id: insertedId }), { status: 201 });
 });

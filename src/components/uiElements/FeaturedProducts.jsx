@@ -4,6 +4,7 @@ import Link from "next/link";
 import { StarIcon } from "@heroicons/react/24/solid";
 import { useGetProductsQuery } from "../../redux/api/productsApi/productsApi";
 import WishlistButton from "./WishlistButton";
+import AppImage from "../AppImage";
 
 const currency = (value) =>
   `৳${Number(value || 0).toLocaleString("en-US", {
@@ -18,7 +19,7 @@ const FeaturedCard = ({ product }) => (
   >
     <div className="relative aspect-square overflow-hidden bg-[#f3efe7]">
       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-all duration-300" />
-      <img
+      <AppImage sizes="(min-width: 1024px) 25vw, 50vw"
         src={product.image}
         alt={product.name}
         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"

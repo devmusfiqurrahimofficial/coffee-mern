@@ -58,7 +58,7 @@ const Home = () => {
 
   return (
     <div>
-       <HeroArea p={hero1.eyebrow} title={hero1.title} path={hero1.buttonPath}
+       <HeroArea priority p={hero1.eyebrow} title={hero1.title} path={hero1.buttonPath}
          buttonText={hero1.buttonText} bg={hero1.image} />
         <FeaturedProducts
           eyebrow={featured.eyebrow}

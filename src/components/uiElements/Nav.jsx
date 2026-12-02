@@ -11,10 +11,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useSelector } from "react-redux";
-import { useAuth, useSignOut } from "../../hooks/auth";
+import { useSignOut, useSiteUser } from "../../hooks/auth";
 import { useGetProductsQuery } from "../../redux/api/productsApi/productsApi";
-import { useGetSessionQuery } from "../../redux/api/sessionApi/sessionApi";
 import { formatBdt as currency } from "../../utils/currency";
+import AppImage from "../AppImage";
 
 const logo = "/assets/image/logo.png";
 
@@ -28,7 +28,9 @@ const NAV_LINKS = [
 ];
 
 const Nav = ({ setCartOpen }) => {
-  const { user, loading: authLoading } = useAuth();
+  // The server session decides "signed in"; Firebase only adds name and photo.
+  const { session, user: firebaseUser, loading: authLoading } = useSiteUser();
+  const user = session ? firebaseUser ?? { email: session.email } : null;
   const [loading, setLoading] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -40,8 +42,7 @@ const Nav = ({ setCartOpen }) => {
   const { totalQuantity } = useSelector((state) => state.cart);
 
   const { data: products = [] } = useGetProductsQuery();
-  const { data: session } = useGetSessionQuery(undefined, { skip: !user });
-  const isAdmin = Boolean(user) && session?.user?.role === "admin";
+  const isAdmin = session?.role === "admin";
   const signOutUser = useSignOut();
 
   const suggestions = useMemo(() => {
@@ -88,7 +89,7 @@ const Nav = ({ setCartOpen }) => {
             {/* Left: Logo + desktop nav */}
             <div className="flex items-center gap-8 md:gap-12 flex-1">
               <Link href="/" className="flex items-center gap-2 group cursor-pointer">
-                <img
+                <AppImage sizes="64px" width={128} height={64}
                   src={logo}
                   alt="Logo"
                   className="h-8 w-16 group-hover:rotate-12 transition-transform duration-300"
@@ -146,8 +147,8 @@ const Nav = ({ setCartOpen }) => {
             {/* Right: Auth + Cart + Menu toggle */}
             <div className="flex items-center gap-2">
               {authLoading ? (
-                // Wait for Firebase before choosing Profile or Login, so a
-                // logged-in user is never sent to the login page.
+                // Wait for the session check before choosing Profile or Login,
+                // so a logged-in user is never sent to the login page.
                 <span
                   className="block h-9 w-9 animate-pulse rounded-full border border-black/10 bg-black/5"
                   aria-hidden="true"
@@ -248,7 +249,7 @@ const Nav = ({ setCartOpen }) => {
                         onClick={() => setSearchOpen(false)}
                         className="flex items-center gap-3 px-3 py-2.5 rounded-xl transition hover:bg-black/5"
                       >
-                        <img
+                        <AppImage sizes="40px" width={80} height={80}
                           src={product.image}
                           alt={product.name}
                           className="h-10 w-10 flex-shrink-0 rounded-lg border border-black/5 object-cover"
@@ -335,7 +336,7 @@ const Nav = ({ setCartOpen }) => {
                         onClick={() => setMenuOpen(false)}
                         className="flex items-center gap-3 px-3 py-2.5 rounded-lg transition hover:bg-black/5"
                       >
-                        <img
+                        <AppImage sizes="40px" width={80} height={80}
                           src={product.image}
                           alt={product.name}
                           className="h-10 w-10 flex-shrink-0 rounded-lg border border-black/5 object-cover"

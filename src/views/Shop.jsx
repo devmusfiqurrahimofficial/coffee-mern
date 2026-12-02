@@ -14,6 +14,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { useGetProductsQuery } from "../redux/api/productsApi/productsApi";
 import { addToCart } from "../redux/features/cartSlice/cartSlice";
 import WishlistButton from "../components/uiElements/WishlistButton";
+import AppImage from "../components/AppImage";
 
 const SORT_OPTIONS = [
   { value: "featured", label: "Featured" },
@@ -55,18 +56,20 @@ const PRODUCT_PLACEHOLDER =
 
 // Product card
 
-const ProductCard = ({ product, onAdd }) => (
+const ProductCard = ({ product, onAdd, priority = false }) => (
   <article className="group flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:shadow-black/10">
     <div className="relative aspect-[4/5] overflow-hidden bg-[#f3efe7]">
       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/5 transition-all duration-300" />
       <Link href={`/product/${product.id}`} aria-label={product.name}>
-        <img
+        <AppImage
+          sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          width={800}
+          height={1000}
+          priority={priority}
           src={product.image || PRODUCT_PLACEHOLDER}
+          fallbackSrc={PRODUCT_PLACEHOLDER}
           alt={product.name}
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-          onError={(e) => {
-            e.currentTarget.src = PRODUCT_PLACEHOLDER;
-          }}
         />
       </Link>
       {product.badge && (
@@ -435,8 +438,8 @@ const Shop = ({ setCartOpen }) => {
         {/* Product grid / empty state */}
         {visibleProducts.length > 0 ? (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {paginatedProducts.map((product) => (
-              <ProductCard key={product.id} product={product} onAdd={handleAdd} />
+            {paginatedProducts.map((product, index) => (
+              <ProductCard key={product.id} product={product} onAdd={handleAdd} priority={index < 2} />
             ))}
           </div>
         ) : (

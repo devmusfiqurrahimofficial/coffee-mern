@@ -15,6 +15,7 @@ import { addToCart } from "../redux/features/cartSlice/cartSlice";
 import { useGetProductQuery, useGetProductsQuery } from "../redux/api/productsApi/productsApi";
 import { useGetReviewsQuery, useAddReviewMutation } from "../redux/api/reviewsApi/reviewsApi";
 import WishlistButton from "../components/uiElements/WishlistButton";
+import AppImage from "../components/AppImage";
 
 const currency = (value) =>
   `\u09f3${Number(value || 0).toLocaleString("en-US", {
@@ -101,7 +102,7 @@ const MiniProductCard = ({ product }) => (
     className="group flex flex-col overflow-hidden rounded-2xl border border-black/5 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg"
   >
     <div className="relative aspect-square overflow-hidden bg-[#f3efe7]">
-      <img
+      <AppImage sizes="(min-width: 1024px) 25vw, 50vw"
         loading="lazy"
         decoding="async"
         src={product.image}
@@ -377,7 +378,7 @@ const ProductPage = ({ initialProduct = null }) => {
           {/* Image */}
           <div className="overflow-hidden rounded-3xl border border-black/5 bg-white shadow-sm">
             <div className="relative aspect-square overflow-hidden bg-[#f3efe7]">
-              <img
+              <AppImage priority sizes="(min-width: 1024px) 50vw, 100vw" width={1000} height={1000}
                 src={product.image}
                 alt={product.name}
                 className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"

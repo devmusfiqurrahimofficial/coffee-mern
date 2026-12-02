@@ -1,4 +1,5 @@
 import Link from "next/link";
+import AppImage from "../AppImage";
 
 const coffeeBeansBg = "/assets/image/hero-3.webp";
 
@@ -22,9 +23,9 @@ const HeroArea2 = ({
 
   return (
     <section
-      className="relative max-w-[1400px] mx-auto rounded-[28px] flex h-[662px] items-center justify-center overflow-hidden bg-cover bg-center px-5 md:min-h-[420px]"
-      style={{ backgroundImage: `url(${bg})` }}
+      className="relative max-w-[1400px] mx-auto rounded-[28px] flex h-[662px] items-center justify-center overflow-hidden px-5 md:min-h-[420px]"
     >
+      <AppImage src={bg} alt="" fill sizes="(min-width: 1400px) 1400px, 100vw" className="object-cover object-center" />
       <div className="absolute inset-0 bg-black/60"/>
 
       <div className="relative z-10 text-center">

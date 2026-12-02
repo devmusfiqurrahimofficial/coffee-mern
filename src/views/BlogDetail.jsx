@@ -6,6 +6,7 @@ import {
   useGetBlogQuery,
   useGetFeaturedBlogsQuery,
 } from "../redux/api/blogsApi/blogsApi";
+import AppImage from "../components/AppImage";
 
 const BLOG_POLLING_INTERVAL_MS = 10_000;
 const LIVE_BLOG_QUERY_OPTIONS = {
@@ -101,7 +102,7 @@ export default function BlogDetail({ initialBlog = null }) {
         <div className="mt-7 grid grid-cols-1 gap-12 lg:grid-cols-3">
           <article className="overflow-hidden rounded-2xl bg-white shadow-sm lg:col-span-2">
             {blog.image ? (
-              <img src={blog.image} alt={blog.title} className="h-64 w-full object-cover sm:h-96" />
+              <AppImage priority sizes="(min-width: 1024px) 1024px, 100vw" width={1600} height={900} src={blog.image} alt={blog.title} className="h-64 w-full object-cover sm:h-96" />
             ) : (
               <div className="flex h-64 items-center justify-center bg-[#2a1d18] p-8 text-center text-3xl font-extrabold italic text-white sm:h-96">
                 {blog.title}
@@ -147,7 +148,7 @@ export default function BlogDetail({ initialBlog = null }) {
                     href={`/blog/${featured._id}`}
                     className="group block overflow-hidden rounded-xl border border-gray-100 transition-shadow hover:shadow-md"
                   >
-                    {featured.image && <img loading="lazy" decoding="async" src={featured.image} alt="" className="h-32 w-full object-cover" />}
+                    {featured.image && <AppImage sizes="(min-width: 768px) 25vw, 100vw" width={600} height={300} loading="lazy" decoding="async" src={featured.image} alt="" className="h-32 w-full object-cover" />}
                     <div className="p-4">
                       <p className="text-xs font-bold uppercase tracking-[0.12em] text-[var(--color-primary)]">
                         {featured.category || "Community"}
