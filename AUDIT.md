@@ -1,6 +1,6 @@
 # AUDIT.md: Coffee Mern, Phase 1 audit
 
-Date: 2026-12-02 · Branch: `optimize/speed-security` · Status: **audit only, no code changed**
+Date: 2026-12-02 · Branch: `optimize/speed-security` · Status: **baseline (before any change)**. Results after the fixes: [REPORT.md](REPORT.md)
 
 All numbers below were measured on this machine against a production build
 (`npm run build` + `next start`), using the real MongoDB database from `.env`.
