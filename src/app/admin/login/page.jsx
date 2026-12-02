@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function AdminLoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen p-10 text-center">Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen p-10 text-center">Loadings...</div>}>
       <AdminLogin />
     </Suspense>
   );
