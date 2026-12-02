@@ -1,5 +1,5 @@
 import type { NextRequest, NextResponse } from "next/server";
-import type { SessionUser } from "@/types";
+import type { SessionUser, UserRole } from "@/types";
 import type { IssuedRefresh } from "@/services/refreshTokens";
 import { ApiError } from "./http";
 import {
@@ -23,6 +23,31 @@ export function isAdminEmail(email: string | null | undefined): boolean {
     .map((value) => value.trim().toLowerCase())
     .filter(Boolean);
   return admins.includes(email.toLowerCase());
+}
+
+/** Firebase UIDs from the server-side ADMIN_UIDS list. */
+export function isAdminUid(uid: string | null | undefined): boolean {
+  if (!uid) return false;
+  return (process.env.ADMIN_UIDS || "")
+    .split(",")
+    .map((value) => value.trim())
+    .filter(Boolean)
+    .includes(uid);
+}
+
+/**
+ * Role given at sign-in. The email must be in ADMIN_EMAILS, and ownership
+ * must be proven by one of: a verified email, a Firebase UID listed in
+ * ADMIN_UIDS (Firebase signs the UID, so it cannot be faked), or an
+ * earlier admin promotion.
+ */
+export function roleAtSignIn(
+  identity: { email: string; uid: string; emailVerified: boolean },
+  existingRole?: UserRole
+): UserRole {
+  if (!isAdminEmail(identity.email)) return "customer";
+  const proven = identity.emailVerified || isAdminUid(identity.uid) || existingRole === "admin";
+  return proven ? "admin" : "customer";
 }
 
 /** Verifies an access token and returns the user, or null. */

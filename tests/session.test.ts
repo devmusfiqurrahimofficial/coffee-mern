@@ -2,7 +2,7 @@ import { SignJWT } from "jose";
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it } from "vitest";
 import { ApiError } from "@/lib/http";
-import { ACCESS_COOKIE, requireAdmin, requireUser, verifySession } from "@/lib/session";
+import { ACCESS_COOKIE, requireAdmin, requireUser, roleAtSignIn, verifySession } from "@/lib/session";
 import { signAccessToken } from "@/lib/tokens";
 import type { SessionUser } from "@/types";
 
@@ -106,5 +106,29 @@ describe("access tokens", () => {
 
     process.env.ADMIN_EMAILS = "";
     expect(await statusOf(() => requireAdmin(requestWith(admin)))).toBe(403);
+  });
+});
+
+describe("role at sign-in", () => {
+  const owner = { email: "owner@example.com", uid: "uid-owner", emailVerified: false };
+
+  it("needs the email in ADMIN_EMAILS", () => {
+    process.env.ADMIN_UIDS = "uid-owner";
+    expect(roleAtSignIn({ ...owner, email: "someone@example.com", emailVerified: true })).toBe("customer");
+  });
+
+  it("accepts a verified email, a listed UID, or an earlier admin promotion", () => {
+    process.env.ADMIN_UIDS = "";
+    expect(roleAtSignIn(owner)).toBe("customer");
+    expect(roleAtSignIn({ ...owner, emailVerified: true })).toBe("admin");
+    expect(roleAtSignIn(owner, "admin")).toBe("admin");
+
+    process.env.ADMIN_UIDS = " other-uid , uid-owner ";
+    expect(roleAtSignIn(owner)).toBe("admin");
+  });
+
+  it("does not trust a UID on a different email", () => {
+    process.env.ADMIN_UIDS = "uid-owner";
+    expect(roleAtSignIn({ ...owner, email: "attacker@example.com" })).toBe("customer");
   });
 });

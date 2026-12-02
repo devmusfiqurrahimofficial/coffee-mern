@@ -8,8 +8,8 @@ import {
   clearAuthCookies,
   getSessionUser,
   isAdmin,
-  isAdminEmail,
   REFRESH_COOKIE,
+  roleAtSignIn,
   setAuthCookies,
 } from "@/lib/session";
 import { sessionSchema } from "@/lib/validations";
@@ -42,10 +42,8 @@ export const POST = route(async (request) => {
   const users = db.collection<UserDoc>("user");
   const existing = await users.findOne({ uid: identity.email });
 
-  // A listed email becomes admin only once its ownership is proven by a
-  // verified email; admins promoted earlier keep access while still listed.
-  const role: UserRole =
-    isAdminEmail(identity.email) && (identity.emailVerified || existing?.role === "admin") ? "admin" : "customer";
+  // Admin needs a listed email plus proof of ownership (see roleAtSignIn).
+  const role: UserRole = roleAtSignIn(identity, existing?.role);
 
   const now = new Date();
   const user = await users.findOneAndUpdate(
