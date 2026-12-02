@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { isAdmin, SESSION_COOKIE, verifySession } from "@/lib/session";
+import { ACCESS_COOKIE, isAdmin, verifySession } from "@/lib/session";
 import { AdminRoute } from "@/PrivateRoute/AdminRoute";
 import DashboardLayout from "@/components/Layout/DashboardLayout";
 
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 // The session is checked on the server, so dashboard markup is never sent
 // to someone who isn't a signed-in admin.
 export default async function DashboardRootLayout({ children }: { children: ReactNode }) {
-  const user = verifySession((await cookies()).get(SESSION_COOKIE)?.value);
+  const user = await verifySession((await cookies()).get(ACCESS_COOKIE)?.value);
   if (!user) redirect("/admin/login?redirect=/dashboard");
 
   if (!isAdmin(user)) {

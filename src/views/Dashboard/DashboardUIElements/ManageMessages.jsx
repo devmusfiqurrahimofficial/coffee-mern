@@ -63,7 +63,7 @@ export const ManageMessages = () => {
     <div>
       <PageHeader
         title="Contact Messages"
-        description="Messages from the contact page. Reply and customers see your answer as Admin on the contact page feedback section."
+        description="Messages from the contact page. Replies are saved here as notes and are not shown publicly; answer the customer by email."
         actions={
           <span
             className={`rounded-full px-4 py-2 text-xs font-bold uppercase tracking-wider ${
@@ -213,7 +213,7 @@ export const ManageMessages = () => {
           onClose={() => setReplying(null)}
           onSaved={() => {
             setReplying(null);
-            setNotice("Reply sent — it is now visible on the contact page feedback section.");
+            setNotice("Reply saved. Remember to answer the customer by email.");
           }}
         />
       )}

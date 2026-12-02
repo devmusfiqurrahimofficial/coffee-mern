@@ -706,11 +706,21 @@ const Profile = () => {
                 <div className="mt-4 flex flex-wrap gap-3">
                   <button
                     type="button"
-                    onClick={signOutUser}
-                    className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-text)]"
+                    onClick={() => signOutUser()}
+                    className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
                   >
                     <ArrowLeftOnRectangleIcon className="h-4 w-4" />
                     Logout
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (window.confirm("Sign out on every device where you are signed in?")) signOutUser({ everywhere: true });
+                    }}
+                    className="flex items-center gap-2 rounded-full border border-black/10 bg-white px-5 py-2.5 text-sm font-semibold text-[var(--color-text)] transition hover:border-[var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-primary)]"
+                  >
+                    <ArrowLeftOnRectangleIcon className="h-4 w-4" />
+                    Log out of all devices
                   </button>
                   <button
                     type="button"

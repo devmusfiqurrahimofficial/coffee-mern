@@ -39,13 +39,34 @@ export function detectImageType(bytes: Uint8Array): string | null {
   return null;
 }
 
+/**
+ * Reads the body but stops as soon as it grows past `limit`, so a request
+ * without a Content-Length header cannot fill the server's memory.
+ */
+async function readBodyWithLimit(request: Request, limit: number): Promise<Buffer> {
+  if (!request.body) return Buffer.alloc(0);
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > limit) {
+      await reader.cancel();
+      throw new ApiError(413, "Images must be 5 MB or smaller.");
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks);
+}
+
 export async function saveUploadedImage(request: Request, bucket: Bucket): Promise<NextResponse> {
   const declaredSize = Number(request.headers.get("content-length"));
   if (declaredSize > MAX_IMAGE_BYTES) throw new ApiError(413, "Images must be 5 MB or smaller.");
 
-  const data = Buffer.from(await request.arrayBuffer());
+  const data = await readBodyWithLimit(request, MAX_IMAGE_BYTES);
   if (data.length === 0) throw new ApiError(400, "An image file is required.");
-  if (data.length > MAX_IMAGE_BYTES) throw new ApiError(413, "Images must be 5 MB or smaller.");
 
   const contentType = detectImageType(data);
   if (!contentType) throw new ApiError(415, "Only JPEG, PNG, WebP and GIF images are allowed.");

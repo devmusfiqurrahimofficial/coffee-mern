@@ -172,7 +172,7 @@ export const Sidebar = ({ open, onClose }) => {
           </Link>
           <button
             type="button"
-            onClick={signOutUser}
+            onClick={() => signOutUser()}
             className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-[var(--color-primary)] transition hover:bg-[var(--color-primary)]/10"
           >
             <ArrowLeftOnRectangleIcon className="h-5 w-5" />

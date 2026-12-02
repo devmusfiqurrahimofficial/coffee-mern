@@ -5,17 +5,13 @@ import { canChangeStatus, canCustomerViewOrder, customerOrdersFilter, priceOrder
 
 const PRODUCT_ID = "64b7f0c2a1b2c3d4e5f60718";
 
-// The exact shape CheckoutPage.jsx sends, including client-side prices.
+// The exact shape CheckoutPage.jsx sends: ids and quantities only, no prices.
 const checkoutPayload = {
-  items: [{ productId: PRODUCT_ID, name: "Latte", price: 1, quantity: 2 }],
-  totalQuantity: 2,
+  items: [{ productId: PRODUCT_ID, quantity: 2 }],
   customer: { firstName: "Ana", lastName: "Rahman", email: "Ana@Example.com", phone: "01700000000" },
   address: { street: "Road 1", detailAddress: "", city: "Dhaka", state: "", zip: "1219", country: "Bangladesh" },
   deliveryMethod: "express",
-  payment: { method: "card", cardBrand: "visa", cardLast4: "4242" },
-  subtotal: 2,
-  shipping: 0,
-  total: 2,
+  payment: { method: "cod" },
 };
 
 describe("order validation", () => {
@@ -37,6 +33,23 @@ describe("order validation", () => {
     expect(accepts({ productId: PRODUCT_ID, quantity: 1.5 })).toBe(false);
     expect(accepts({ productId: "not-an-id", quantity: 1 })).toBe(false);
   });
+
+  it("rejects unknown fields such as client prices and totals", () => {
+    expect(orderCreateSchema.safeParse({ ...checkoutPayload, total: 1 }).success).toBe(false);
+    expect(orderCreateSchema.safeParse({ ...checkoutPayload, items: [{ productId: PRODUCT_ID, quantity: 1, price: 0 }] }).success).toBe(false);
+    expect(orderCreateSchema.safeParse({ ...checkoutPayload, status: "delivered" }).success).toBe(false);
+  });
+
+  it("only accepts cash on delivery", () => {
+    const card = { ...checkoutPayload, payment: { method: "card", cardBrand: "visa", cardLast4: "4242" } };
+    expect(orderCreateSchema.safeParse(card).success).toBe(false);
+  });
+
+  it("rejects NoSQL operator payloads", () => {
+    const injected = { ...checkoutPayload, customer: { ...checkoutPayload.customer, email: { $gt: "" } } };
+    expect(orderCreateSchema.safeParse(injected).success).toBe(false);
+    expect(orderCreateSchema.safeParse({ ...checkoutPayload, items: [{ productId: { $ne: null }, quantity: 1 }] }).success).toBe(false);
+  });
 });
 
 describe("priceOrder", () => {
@@ -51,7 +64,7 @@ describe("priceOrder", () => {
     expect(order.shipping).toBe(150);
     expect(order.total).toBe(1136);
     expect(order.status).toBe("pending");
-    expect(order.payment).toEqual({ method: "card", cardBrand: "visa", cardLast4: "4242" });
+    expect(order.payment).toEqual({ method: "cod" });
   });
 
   it("refuses products that no longer exist", () => {

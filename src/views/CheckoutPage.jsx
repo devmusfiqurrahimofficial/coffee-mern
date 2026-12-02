@@ -10,7 +10,6 @@ import {
   BanknotesIcon,
   BoltIcon,
   CheckIcon,
-  CreditCardIcon,
   EnvelopeIcon,
   ExclamationCircleIcon,
   LockClosedIcon,
@@ -45,41 +44,6 @@ const DELIVERY_META = [
 ];
 
 const DEFAULT_DELIVERY_PRICES = { standard: 60, express: 150, pickup: 0 };
-
-const PAYMENT_METHODS = [
-  {
-    id: "card",
-    label: "Credit / Debit Card",
-    note: "Visa, Mastercard, American Express",
-    Icon: CreditCardIcon,
-  },
-  {
-    id: "cod",
-    label: "Cash on Delivery",
-    note: "Pay with cash when your order arrives",
-    Icon: BanknotesIcon,
-  },
-];
-
-const CARD_BRANDS = [
-  { test: /^4/, label: "Visa" },
-  { test: /^5[1-5]/, label: "Mastercard" },
-  { test: /^3[47]/, label: "American Express" },
-  { test: /^6/, label: "Discover" },
-];
-
-const formatCardNumber = (value) =>
-  value
-    .replace(/\D/g, "")
-    .slice(0, 16)
-    .replace(/(.{4})/g, "$1 ")
-    .trim();
-
-const formatExpiry = (value) => {
-  const digits = value.replace(/\D/g, "").slice(0, 4);
-  if (digits.length <= 2) return digits;
-  return `${digits.slice(0, 2)}/${digits.slice(2)}`;
-};
 
 const inputClass =
   "w-full rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm text-[var(--color-text)] outline-none transition placeholder:text-neutral-400 focus:border-[var(--color-primary)]";
@@ -229,7 +193,7 @@ const EmptyCart = () => (
 const CheckoutPage = () => {
   const dispatch = useDispatch();
   const router = useRouter();
-  const { cartItems, totalAmount, totalQuantity } = useSelector(
+  const { cartItems, totalAmount } = useSelector(
     (state) => state.cart
   );
   const [placeOrder, { isLoading: isPlacing }] = usePlaceOrderMutation();
@@ -250,13 +214,6 @@ const CheckoutPage = () => {
     detailAddress: "",
   });
   const [deliveryMethod, setDeliveryMethod] = useState("standard");
-  const [paymentMethod, setPaymentMethod] = useState("card");
-  const [card, setCard] = useState({
-    number: "",
-    name: "",
-    expiry: "",
-    cvc: "",
-  });
   const [errors, setErrors] = useState({});
   const [placedOrder, setPlacedOrder] = useState(null);
   const [submitError, setSubmitError] = useState("");
@@ -278,13 +235,6 @@ const CheckoutPage = () => {
     deliveryOptions[0];
   const shipping = selectedDelivery ? selectedDelivery.price : 0;
   const total = totalAmount + shipping;
-
-  const cardBrand = useMemo(
-    () =>
-      CARD_BRANDS.find((brand) => brand.test.test(card.number.replace(/\D/g, "")))
-        ?.label || "",
-    [card.number]
-  );
 
   const validateDetails = () => {
     const nextErrors = {};
@@ -314,45 +264,6 @@ const CheckoutPage = () => {
     return Object.keys(nextErrors).length === 0;
   };
 
-  const validatePayment = () => {
-    const nextErrors = {};
-    if (paymentMethod === "card") {
-      const digits = card.number.replace(/\D/g, "");
-      if (!digits) nextErrors.number = "Card number is required";
-      else if (digits.length < 13 || digits.length > 16) {
-        nextErrors.number = "Enter a valid card number";
-      }
-      if (!card.name.trim()) nextErrors.cardName = "Name on card is required";
-      if (!card.expiry.trim()) {
-        nextErrors.expiry = "Expiry date is required";
-      } else {
-        const [month, year] = card.expiry.split("/");
-        const monthValue = Number(month);
-        const yearValue = Number(year);
-        if (
-          !monthValue ||
-          monthValue < 1 ||
-          monthValue > 12 ||
-          !yearValue
-        ) {
-          nextErrors.expiry = "Use MM/YY format";
-        } else {
-          const expiryDate = new Date(2000 + yearValue, monthValue, 0, 23, 59);
-          if (expiryDate < new Date()) {
-            nextErrors.expiry = "Card has expired";
-          }
-        }
-      }
-      if (!card.cvc.trim()) {
-        nextErrors.cvc = "CVC is required";
-      } else if (!/^\d{3,4}$/.test(card.cvc.trim())) {
-        nextErrors.cvc = "3-4 digits";
-      }
-    }
-    setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
-  };
-
   const handleNext = () => {
     setSubmitError("");
     if (validateDetails()) {
@@ -368,18 +279,13 @@ const CheckoutPage = () => {
 
   const handlePlaceOrder = async () => {
     setSubmitError("");
-    if (!validatePayment()) return;
-
-    const cardDigits = card.number.replace(/\D/g, "");
 
     const order = {
+      // Only ids and quantities: prices and totals are calculated on the server.
       items: cartItems.map((item) => ({
         productId: item.id,
-        name: item.name,
-        price: Number(item.price),
         quantity: Number(item.quantity),
       })),
-      totalQuantity: Number(totalQuantity),
       customer: {
         firstName: customer.firstName.trim(),
         lastName: customer.lastName.trim(),
@@ -395,17 +301,7 @@ const CheckoutPage = () => {
         country: address.country.trim(),
       },
       deliveryMethod,
-      payment:
-        paymentMethod === "card"
-          ? {
-              method: "card",
-              cardBrand: cardBrand || null,
-              cardLast4: cardDigits.slice(-4),
-            }
-          : { method: "cod" },
-      subtotal: Number(totalAmount),
-      shipping: Number(shipping),
-      total: Number(total),
+      payment: { method: "cod" },
     };
 
     try {
@@ -735,161 +631,23 @@ const CheckoutPage = () => {
             ) : (
               <div className="space-y-6">
                 <section className="rounded-3xl border border-black/5 bg-white p-6 shadow-sm md:p-8">
-                  <div className="mb-5 flex items-center gap-3">
-                    <div className="grid h-10 w-10 place-items-center rounded-full bg-[var(--color-text)] text-white">
-                      <CreditCardIcon className="h-5 w-5" />
+                  <div className="flex items-start gap-4 rounded-2xl bg-[#f3efe7] p-5">
+                    <div className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-full bg-[var(--color-text)] text-white">
+                      <BanknotesIcon className="h-5 w-5" />
                     </div>
                     <div>
-                      <h2 className="font-serif text-xl font-bold text-[var(--color-text)]">
-                        Payment Method
-                      </h2>
-                      <p className="text-xs text-neutral-500">
-                        Select how you&apos;d like to pay
+                      <h3 className="font-serif text-lg font-bold text-[var(--color-text)]">
+                        Pay with cash on delivery
+                      </h3>
+                      <p className="mt-1 text-sm text-neutral-600">
+                        Please keep {currency(total)} ready in cash for the day
+                        your order arrives. Our courier will provide a printed
+                        receipt at your doorstep.
                       </p>
+                      <p className="mt-2 text-xs text-neutral-500">Online card payment is coming soon.</p>
                     </div>
-                  </div>
-
-                  <div className="grid gap-3 sm:grid-cols-2">
-                    {PAYMENT_METHODS.map((method) => {
-                      const isActive = paymentMethod === method.id;
-                      return (
-                        <button
-                          key={method.id}
-                          type="button"
-                          onClick={() => setPaymentMethod(method.id)}
-                          className={`flex items-center gap-4 rounded-2xl border p-4 text-left transition ${
-                            isActive
-                              ? "border-[var(--color-primary)] bg-[var(--color-primary)]/5"
-                              : "border-black/10 bg-white hover:border-black/30"
-                          }`}
-                        >
-                          <div
-                            className={`grid h-11 w-11 flex-shrink-0 place-items-center rounded-full ${
-                              isActive
-                                ? "bg-[var(--color-primary)] text-white"
-                                : "bg-[#f3efe7] text-neutral-500"
-                            }`}
-                          >
-                            <method.Icon className="h-5 w-5" />
-                          </div>
-                          <div className="flex-1">
-                            <p className="text-sm font-semibold text-[var(--color-text)]">
-                              {method.label}
-                            </p>
-                            <p className="text-xs text-neutral-500">
-                              {method.note}
-                            </p>
-                          </div>
-                          <span
-                            className={`grid h-5 w-5 flex-shrink-0 place-items-center rounded-full border-2 ${
-                              isActive
-                                ? "border-[var(--color-primary)] bg-[var(--color-primary)]"
-                                : "border-black/20"
-                            }`}
-                          >
-                            {isActive && (
-                              <span className="h-1.5 w-1.5 rounded-full bg-white" />
-                            )}
-                          </span>
-                        </button>
-                      );
-                    })}
                   </div>
                 </section>
-
-                {paymentMethod === "card" ? (
-                  <section className="rounded-3xl border border-black/5 bg-white p-6 shadow-sm md:p-8">
-                    <div className="mb-5 flex items-center justify-between">
-                      <h2 className="font-serif text-xl font-bold text-[var(--color-text)]">
-                        Card Details
-                      </h2>
-                      {cardBrand && (
-                        <span className="rounded-full bg-[#f3efe7] px-3 py-1 text-xs font-semibold text-[var(--color-text)]">
-                          {cardBrand}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="space-y-4">
-                      <Field label="Card Number" icon={CreditCardIcon} error={errors.number}>
-                        <input
-                          type="text"
-                          inputMode="numeric"
-                          value={card.number}
-                          onChange={(e) =>
-                            setCard({ ...card, number: formatCardNumber(e.target.value) })
-                          }
-                          placeholder="1234 5678 9012 3456"
-                          className={`${inputClass} font-mono tracking-widest`}
-                        />
-                      </Field>
-                      <Field label="Name on Card" icon={UserIcon} error={errors.cardName}>
-                        <input
-                          type="text"
-                          value={card.name}
-                          onChange={(e) =>
-                            setCard({ ...card, name: e.target.value })
-                          }
-                          placeholder="JANE DOE"
-                          className={inputClass}
-                        />
-                      </Field>
-                      <div className="grid gap-4 sm:grid-cols-2">
-                        <Field label="Expiry (MM/YY)" error={errors.expiry}>
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            value={card.expiry}
-                            onChange={(e) =>
-                              setCard({ ...card, expiry: formatExpiry(e.target.value) })
-                            }
-                            placeholder="08/28"
-                            className={`${inputClass} font-mono`}
-                          />
-                        </Field>
-                        <Field label="CVC" icon={LockClosedIcon} error={errors.cvc}>
-                          <input
-                            type="text"
-                            inputMode="numeric"
-                            value={card.cvc}
-                            onChange={(e) =>
-                              setCard({
-                                ...card,
-                                cvc: e.target.value.replace(/\D/g, "").slice(0, 4),
-                              })
-                            }
-                            placeholder="123"
-                            className={`${inputClass} font-mono`}
-                          />
-                        </Field>
-                      </div>
-                    </div>
-
-                    <p className="mt-5 flex items-start gap-2 rounded-xl bg-[#f3efe7] px-4 py-3 text-xs text-neutral-500">
-                      <LockClosedIcon className="mt-0.5 h-4 w-4 flex-shrink-0" />
-                      For your security, only the card brand and last 4 digits are
-                      stored with your order.
-                    </p>
-                  </section>
-                ) : (
-                  <section className="rounded-3xl border border-black/5 bg-white p-6 shadow-sm md:p-8">
-                    <div className="flex items-start gap-4 rounded-2xl bg-[#f3efe7] p-5">
-                      <div className="grid h-11 w-11 flex-shrink-0 place-items-center rounded-full bg-[var(--color-text)] text-white">
-                        <BanknotesIcon className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h3 className="font-serif text-lg font-bold text-[var(--color-text)]">
-                          Pay with cash on delivery
-                        </h3>
-                        <p className="mt-1 text-sm text-neutral-600">
-                          Please keep {currency(total)} ready in cash for the day
-                          your order arrives. Our courier will provide a printed
-                          receipt at your doorstep.
-                        </p>
-                      </div>
-                    </div>
-                  </section>
-                )}
 
                 <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
                   <button

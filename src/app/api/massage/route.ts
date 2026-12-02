@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/session";
 import { messageCreateSchema } from "@/lib/validations";
 
 export const GET = route(async (request) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const db = await getDb();
   const messages = await db.collection("messages").find().sort({ createdAt: -1 }).toArray();
   return NextResponse.json(messages, { headers: { "Cache-Control": "private, no-store" } });

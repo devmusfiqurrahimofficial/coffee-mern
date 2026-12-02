@@ -25,7 +25,7 @@ export const GET = route<Params>(async (_request, { params }) => {
 });
 
 export const DELETE = route<Params>(async (request, { params }) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const id = toObjectId((await params).id, "review id");
 
   const db = await getDb();

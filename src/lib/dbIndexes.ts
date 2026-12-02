@@ -15,6 +15,12 @@ export function ensureIndexes(db: Db): Promise<void> {
     db.collection("orders").createIndex({ userEmail: 1, createdAt: -1 }),
     db.collection("orders").createIndex({ status: 1, createdAt: -1 }),
     db.collection("orders").createIndex({ createdAt: -1 }),
+    db.collection("orders").createIndex({ userId: 1, createdAt: -1 }),
+    db.collection("refreshTokens").createIndex({ tokenHash: 1 }, { unique: true }),
+    db.collection("refreshTokens").createIndex({ family: 1 }),
+    db.collection("refreshTokens").createIndex({ userId: 1 }),
+    // TTL: MongoDB deletes each token once its expiresAt has passed.
+    db.collection("refreshTokens").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }),
     db.collection("blogs").createIndex({ createdAt: -1 }),
     db.collection("blogs").createIndex({ featured: -1, createdAt: -1 }),
     db.collection("messages").createIndex({ createdAt: -1 }),

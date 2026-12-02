@@ -279,7 +279,6 @@ export default function Blog() {
           category: form.category,
           content: form.story.trim(),
           excerpt: form.story.trim().slice(0, 160),
-          email,
           image,
         },
       }).unwrap();

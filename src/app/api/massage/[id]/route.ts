@@ -9,7 +9,7 @@ type Params = { id: string };
 
 /** Adds an admin reply and marks the message as read. */
 export const PATCH = route<Params>(async (request, { params }) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const id = toObjectId((await params).id, "message id");
   const { reply: text } = await readJson(request, messageReplySchema);
 
@@ -24,7 +24,7 @@ export const PATCH = route<Params>(async (request, { params }) => {
 });
 
 export const DELETE = route<Params>(async (request, { params }) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const id = toObjectId((await params).id, "message id");
 
   const db = await getDb();

@@ -9,11 +9,11 @@ import { listProducts, PRODUCTS_CACHE_TAG, toProductResponse } from "@/services/
 export const GET = route(async () => NextResponse.json(await listProducts()));
 
 export const POST = route(async (request) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const input = await readJson(request, productCreateSchema);
 
   const db = await getDb();
-  const product = { ...input, rating: 0, createdAt: new Date() };
+  const product = { ...input, rating: input.rating ?? 0, createdAt: new Date() };
   const { insertedId } = await db.collection("products").insertOne(product);
   revalidateTag(PRODUCTS_CACHE_TAG);
 

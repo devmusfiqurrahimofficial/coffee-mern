@@ -15,7 +15,7 @@ export const GET = route<Params>(async (_request, { params }) => {
 });
 
 export const PATCH = route<Params>(async (request, { params }) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const id = toObjectId((await params).id, "blog id");
   const update = await readJson(request, blogUpdateSchema);
 
@@ -28,7 +28,7 @@ export const PATCH = route<Params>(async (request, { params }) => {
 });
 
 export const DELETE = route<Params>(async (request, { params }) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const id = toObjectId((await params).id, "blog id");
 
   const { deletedCount } = await (await getDb()).collection("blogs").deleteOne({ _id: id });

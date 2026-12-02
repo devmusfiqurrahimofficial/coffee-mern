@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useDispatch } from "react-redux";
 import { auth } from "../firebase.config";
 import { baseApi } from "../redux/api/baseApi";
-import { useEndSessionMutation } from "../redux/api/sessionApi/sessionApi";
+import { useEndAllSessionsMutation, useEndSessionMutation } from "../redux/api/sessionApi/sessionApi";
 import { clearWishlist } from "../redux/features/wishlistSlice/wishlistSlice";
 
 export const useAuth = () => {
@@ -40,17 +40,21 @@ export const useAuth = () => {
   return { user, loading };
 };
 
-/** Signs out of Firebase and the server session, and drops cached user data. */
+/**
+ * Signs out of Firebase and the server session, and drops cached user data.
+ * With `{ everywhere: true }` every other device is signed out too.
+ */
 export const useSignOut = () => {
   const dispatch = useDispatch();
   const [endSession] = useEndSessionMutation();
+  const [endAllSessions] = useEndAllSessionsMutation();
 
-  return useCallback(async () => {
-    await endSession()
+  return useCallback(async ({ everywhere = false } = {}) => {
+    await (everywhere ? endAllSessions() : endSession())
       .unwrap()
       .catch(() => {});
     if (auth) await signOut(auth);
     dispatch(clearWishlist());
     dispatch(baseApi.util.resetApiState());
-  }, [dispatch, endSession]);
+  }, [dispatch, endSession, endAllSessions]);
 };

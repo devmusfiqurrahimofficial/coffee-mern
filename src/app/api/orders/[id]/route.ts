@@ -9,7 +9,7 @@ import { canChangeStatus, canCustomerViewOrder } from "@/services/orders";
 type Params = { id: string };
 
 export const GET = route<Params>(async (request, { params }) => {
-  const user = requireUser(request);
+  const user = await requireUser(request);
   const id = toObjectId((await params).id, "order id");
 
   const db = await getDb();
@@ -22,7 +22,7 @@ export const GET = route<Params>(async (request, { params }) => {
 });
 
 export const PATCH = route<Params>(async (request, { params }) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const id = toObjectId((await params).id, "order id");
   const { status } = await readJson(request, orderStatusSchema);
 

@@ -16,7 +16,7 @@ export const GET = route<Params>(async (_request, { params }) => {
 });
 
 export const PATCH = route<Params>(async (request, { params }) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const id = toObjectId((await params).id, "product id");
   const update = await readJson(request, productUpdateSchema);
 
@@ -31,7 +31,7 @@ export const PATCH = route<Params>(async (request, { params }) => {
 });
 
 export const DELETE = route<Params>(async (request, { params }) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const id = toObjectId((await params).id, "product id");
 
   const db = await getDb();

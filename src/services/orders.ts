@@ -55,10 +55,7 @@ export function priceOrder(
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const shipping = deliveryPrices[input.deliveryMethod];
-  const payment =
-    input.payment.method === "card"
-      ? { method: "card" as const, cardBrand: input.payment.cardBrand ?? null, cardLast4: input.payment.cardLast4 }
-      : { method: "cod" as const };
+  const payment = { method: "cod" as const };
 
   return {
     orderNumber: `ORD-${Date.now().toString(36).toUpperCase()}-${randomUUID().slice(0, 4).toUpperCase()}`,

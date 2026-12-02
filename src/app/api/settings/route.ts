@@ -9,7 +9,7 @@ import { getStoreSettings, SETTINGS_CACHE_TAG, updateStoreSettings } from "@/ser
 export const GET = route(async () => NextResponse.json(await getStoreSettings()));
 
 export const PUT = route(async (request) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const update = await readJson(request, settingsUpdateSchema);
 
   const settings = await updateStoreSettings(await getDb(), update);

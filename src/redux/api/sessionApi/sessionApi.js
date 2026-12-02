@@ -14,10 +14,17 @@ export const sessionApi = baseApi.injectEndpoints({
       invalidatesTags: ["Session"],
     }),
 
+    // Logout on this device: revokes its refresh token
     endSession: build.mutation({
       query: () => ({ url: "auth/session", method: "DELETE" }),
+    }),
+
+    // Logout on every device where this account is signed in
+    endAllSessions: build.mutation({
+      query: () => ({ url: "auth/logout-all", method: "POST" }),
     }),
   }),
 });
 
-export const { useGetSessionQuery, useCreateSessionMutation, useEndSessionMutation } = sessionApi;
+export const { useGetSessionQuery, useCreateSessionMutation, useEndSessionMutation, useEndAllSessionsMutation } =
+  sessionApi;

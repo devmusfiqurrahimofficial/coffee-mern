@@ -10,7 +10,7 @@ import { PRODUCTS_CACHE_TAG } from "@/services/products";
 
 /** Every review, newest first, for the admin moderation screen. */
 export const GET = route(async (request) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const db = await getDb();
   const reviews = await db.collection("reviews").find().sort({ createdAt: -1 }).toArray();
   return NextResponse.json(reviews);
@@ -18,7 +18,7 @@ export const GET = route(async (request) => {
 
 export const POST = route(async (request) => {
   await enforceRateLimit(request, { key: "review", limit: 5, windowMs: 10 * 60_000 });
-  const user = getSessionUser(request);
+  const user = await getSessionUser(request);
   const input = await readJson(request, reviewCreateSchema);
 
   const db = await getDb();

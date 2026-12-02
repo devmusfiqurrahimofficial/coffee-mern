@@ -1,18 +1,19 @@
-import jwt from "jsonwebtoken";
 import type { NextRequest, NextResponse } from "next/server";
-import type { SessionUser, UserRole } from "@/types";
+import type { SessionUser } from "@/types";
+import type { IssuedRefresh } from "@/services/refreshTokens";
 import { ApiError } from "./http";
+import {
+  ACCESS_COOKIE,
+  ACCESS_TTL_SECONDS,
+  cookieOptions,
+  LEGACY_SESSION_COOKIE,
+  REFRESH_COOKIE,
+  REFRESH_TTL_SECONDS,
+  signAccessToken,
+  verifyAccessToken,
+} from "./tokens";
 
-export const SESSION_COOKIE = "cm_session";
-const SESSION_TTL_SECONDS = 8 * 60 * 60;
-
-function getSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret || secret.length < 32) {
-    throw new Error("JWT_SECRET must be set and at least 32 characters long");
-  }
-  return secret;
-}
+export { ACCESS_COOKIE, REFRESH_COOKIE } from "./tokens";
 
 /** Admins come only from the server-side ADMIN_EMAILS list. */
 export function isAdminEmail(email: string | null | undefined): boolean {
@@ -24,50 +25,35 @@ export function isAdminEmail(email: string | null | undefined): boolean {
   return admins.includes(email.toLowerCase());
 }
 
-export function signSession(user: SessionUser): string {
-  return jwt.sign(user, getSecret(), { algorithm: "HS256", expiresIn: SESSION_TTL_SECONDS });
+/** Verifies an access token and returns the user, or null. */
+export async function verifySession(token: string | undefined): Promise<SessionUser | null> {
+  const claims = await verifyAccessToken(token);
+  if (!claims) return null;
+  return { userId: claims.userId, email: claims.email, role: claims.role, emailVerified: claims.emailVerified };
 }
 
-export function verifySession(token: string | undefined): SessionUser | null {
-  if (!token) return null;
-  try {
-    const payload = jwt.verify(token, getSecret(), { algorithms: ["HS256"] });
-    if (typeof payload !== "object" || typeof payload.email !== "string") return null;
-    const role: UserRole = payload.role === "admin" ? "admin" : "customer";
-    return { userId: String(payload.userId), email: payload.email, role, emailVerified: payload.emailVerified === true };
-  } catch {
-    return null;
+/** Sets a fresh access token and the (rotated) refresh token. */
+export async function setAuthCookies(response: NextResponse, issued: IssuedRefresh) {
+  const accessToken = await signAccessToken({ ...issued.user, sessionId: issued.family });
+  response.cookies.set(ACCESS_COOKIE, accessToken, cookieOptions(ACCESS_TTL_SECONDS));
+  response.cookies.set(REFRESH_COOKIE, issued.token, cookieOptions(REFRESH_TTL_SECONDS));
+  response.cookies.set(LEGACY_SESSION_COOKIE, "", cookieOptions(0));
+}
+
+export function clearAuthCookies(response: NextResponse) {
+  // Same flags as when they were set, so the browser treats them as the same cookies.
+  for (const name of [ACCESS_COOKIE, REFRESH_COOKIE, LEGACY_SESSION_COOKIE]) {
+    response.cookies.set(name, "", cookieOptions(0));
   }
 }
 
-export function setSessionCookie(response: NextResponse, token: string) {
-  response.cookies.set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: SESSION_TTL_SECONDS,
-  });
+/** The signed-in user, or null for guests and invalid/expired access tokens. */
+export function getSessionUser(request: NextRequest): Promise<SessionUser | null> {
+  return verifySession(request.cookies.get(ACCESS_COOKIE)?.value);
 }
 
-export function clearSessionCookie(response: NextResponse) {
-  // Same flags as setSessionCookie, so the browser treats it as the same cookie.
-  response.cookies.set(SESSION_COOKIE, "", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 0,
-  });
-}
-
-/** The signed-in user, or null for guests and invalid/expired sessions. */
-export function getSessionUser(request: NextRequest): SessionUser | null {
-  return verifySession(request.cookies.get(SESSION_COOKIE)?.value);
-}
-
-export function requireUser(request: NextRequest): SessionUser {
-  const user = getSessionUser(request);
+export async function requireUser(request: NextRequest): Promise<SessionUser> {
+  const user = await getSessionUser(request);
   if (!user) throw new ApiError(401, "Please sign in to continue.");
   return user;
 }
@@ -80,8 +66,8 @@ export function isAdmin(user: SessionUser | null): boolean {
   return user?.role === "admin" && isAdminEmail(user.email);
 }
 
-export function requireAdmin(request: NextRequest): SessionUser {
-  const user = requireUser(request);
+export async function requireAdmin(request: NextRequest): Promise<SessionUser> {
+  const user = await requireUser(request);
   if (!isAdmin(user)) throw new ApiError(403, "Admin access required.");
   return user;
 }

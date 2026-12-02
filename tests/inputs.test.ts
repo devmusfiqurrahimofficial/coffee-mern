@@ -7,17 +7,18 @@ import { toImageUrl } from "@/utils/imageUrl";
 import { safeRedirect } from "@/utils/safeRedirect";
 
 describe("CSRF guard", () => {
-  const call = (method: string, headers: Record<string, string>) =>
-    middleware(new NextRequest("http://shop.test/api/orders", { method, headers: { host: "shop.test", ...headers } }));
+  const call = async (method: string, headers: Record<string, string>, path = "/api/orders") =>
+    (await middleware(new NextRequest(`http://shop.test${path}`, { method, headers: { host: "shop.test", ...headers } })))
+      .status;
 
-  it("blocks cross-site writes", () => {
-    expect(call("POST", { origin: "https://evil.test" }).status).toBe(403);
-    expect(call("DELETE", { "sec-fetch-site": "cross-site" }).status).toBe(403);
+  it("blocks cross-site writes", async () => {
+    expect(await call("POST", { origin: "https://evil.test" })).toBe(403);
+    expect(await call("DELETE", { "sec-fetch-site": "cross-site" })).toBe(403);
   });
 
-  it("allows same-origin writes and all reads", () => {
-    expect(call("POST", { origin: "http://shop.test", "sec-fetch-site": "same-origin" }).status).toBe(200);
-    expect(call("GET", { origin: "https://evil.test" }).status).toBe(200);
+  it("allows same-origin writes and cross-site reads of public data", async () => {
+    expect(await call("POST", { origin: "http://shop.test", "sec-fetch-site": "same-origin" })).toBe(200);
+    expect(await call("GET", { origin: "https://evil.test" }, "/api/products")).toBe(200);
   });
 });
 

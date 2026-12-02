@@ -1,91 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useSendMessageMutation, useGetFeedbackQuery } from "../redux/api/messagesApi/messagesApi";
+import { useSendMessageMutation } from "../redux/api/messagesApi/messagesApi";
 import { useSection } from "../hooks/useSection";
-
-const formatDate = (value) => {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-};
-
-const initials = (name = "") =>
-  name
-    .trim()
-    .split(/\s+/)
-    .map((word) => word[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase() || "U";
-    
-
-const FeedbackCard = ({ item }) => {
-  const replies = Array.isArray(item.replies) ? item.replies : [];
-
-  return (
-    <article className="flex flex-col rounded-[1.5rem] bg-white p-6 shadow-lg">
-      <div className="flex items-center gap-3">
-        <span className="grid h-10 w-10 place-items-center rounded-full bg-[#2f241d] text-sm font-bold text-white">
-          {initials(item.name)}
-        </span>
-        <div>
-          <p className="font-semibold text-slate-800">{item.name}</p>
-          <p className="text-xs text-slate-500">{formatDate(item.createdAt)}</p>
-        </div>
-      </div>
-
-      <p className="mt-4 text-sm leading-relaxed text-slate-600">&ldquo;{item.message}&rdquo;</p>
-
-      {replies.map((reply, index) => (
-        <div
-          key={`${reply.createdAt || index}`}
-          className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4"
-        >
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-[#2f241d] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-              Admin
-            </span>
-            <span className="text-xs text-slate-500">{formatDate(reply.createdAt)}</span>
-          </div>
-          <p className="mt-1.5 text-sm leading-relaxed text-slate-700">{reply.text}</p>
-        </div>
-      ))}
-    </article>
-  );
-};
-
-const FeedbackSection = () => {
-  const { data: feedback = [] } = useGetFeedbackQuery();
-  const content = useSection("contact", "form");
-
-  if (feedback.length === 0) return null;
-
-  return (
-    <section className="mx-auto mt-8 max-w-6xl">
-      <div className="mb-6 text-center">
-        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-amber-700">
-          {content.feedbackEyebrow}
-        </p>
-        <h2 className="mt-3 text-3xl font-bold text-slate-800">{content.feedbackTitle}</h2>
-        <p className="mt-2 text-slate-600">
-          {content.feedbackDescription}
-        </p>
-      </div>
-
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {feedback.map((item) => (
-          <FeedbackCard key={item._id} item={item} />
-        ))}
-      </div>
-    </section>
-  );
-};
 
 const Contact = () => {
   const [sendMessage, { isLoading }] = useSendMessageMutation();
@@ -215,7 +132,6 @@ const Contact = () => {
         </section>
       </div>
 
-      <FeedbackSection />
     </div>
   );
 };

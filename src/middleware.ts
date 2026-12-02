@@ -1,33 +1,94 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { ACCESS_COOKIE, REFRESH_COOKIE, verifyAccessToken } from "@/lib/tokens";
+
+/**
+ * Layer 1 of 3 (the route handlers and data-ownership checks are layers 2
+ * and 3). Everything is private unless it is on the public lists below.
+ *  - CSRF: cross-site writes to the API are refused.
+ *  - Private pages without a valid access token: refresh it, or go to login.
+ *  - Private APIs without a valid access token: 401 (the browser refreshes and retries).
+ */
 
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
 
-/**
- * CSRF guard for the cookie-authenticated API: browsers always send Origin
- * (and Sec-Fetch-Site) on cross-site writes, so any write coming from a
- * different site is refused. The session cookie is also SameSite=Lax.
- */
-export function middleware(request: NextRequest) {
-  if (SAFE_METHODS.has(request.method)) return NextResponse.next();
+/** Pages anyone may open. Exact paths, or a prefix ending in "/". */
+const PUBLIC_PAGES = ["/", "/shop", "/about", "/contact", "/blog", "/blog/", "/product/", "/checkout", "/auth/", "/admin/login", "/images/"];
 
+/** Public API endpoints per method. `:id` matches one path segment. */
+const PUBLIC_API: Record<string, string[]> = {
+  GET: [
+    "/api/products",
+    "/api/products/:id",
+    "/api/blogs",
+    "/api/blogs/featured",
+    "/api/blogs/:id",
+    "/api/content",
+    "/api/settings",
+    "/api/reviews/:id",
+    "/api/images/:id/:id",
+    "/api/health",
+    "/api/auth/session",
+    "/api/auth/refresh",
+  ],
+  POST: ["/api/auth/session", "/api/auth/refresh", "/api/orders", "/api/reviews", "/api/massage"],
+  DELETE: ["/api/auth/session"],
+};
+
+function matchesPattern(pattern: string, path: string): boolean {
+  const a = pattern.split("/");
+  const b = path.split("/");
+  return a.length === b.length && a.every((part, i) => part === ":id" ? b[i].length > 0 : part === b[i]);
+}
+
+export function isPublicPage(path: string): boolean {
+  return PUBLIC_PAGES.some((entry) => (entry.endsWith("/") && entry !== "/" ? path.startsWith(entry) : path === entry));
+}
+
+export function isPublicApi(method: string, path: string): boolean {
+  const normalized = path.length > 1 ? path.replace(/\/+$/, "") : path;
+  const list = PUBLIC_API[method === "HEAD" ? "GET" : method] ?? [];
+  return list.some((pattern) => matchesPattern(pattern, normalized));
+}
+
+function isCrossSite(request: NextRequest): boolean {
   const fetchSite = request.headers.get("sec-fetch-site");
   const origin = request.headers.get("origin");
-  const crossSite =
-    fetchSite === "cross-site" || (origin !== null && origin !== request.nextUrl.origin && !sameHost(origin, request));
+  if (fetchSite === "cross-site") return true;
+  if (origin === null || origin === request.nextUrl.origin) return false;
+  // Behind a proxy nextUrl.origin can differ in scheme/port, so compare hosts.
+  try {
+    return new URL(origin).host !== (request.headers.get("x-forwarded-host") ?? request.headers.get("host"));
+  } catch {
+    return true;
+  }
+}
 
-  if (crossSite) {
+export async function middleware(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
+  const isApi = pathname.startsWith("/api/");
+
+  if (isApi && !SAFE_METHODS.has(request.method) && isCrossSite(request)) {
     return NextResponse.json({ error: "Cross-site requests are not allowed." }, { status: 403 });
   }
-  return NextResponse.next();
-}
+  if (request.method === "OPTIONS") return NextResponse.next();
 
-// Behind a proxy nextUrl.origin can differ in scheme/port, so compare hosts.
-function sameHost(origin: string, request: NextRequest): boolean {
-  try {
-    return new URL(origin).host === (request.headers.get("x-forwarded-host") ?? request.headers.get("host"));
-  } catch {
-    return false;
+  if (isApi ? isPublicApi(request.method, pathname) : isPublicPage(pathname)) return NextResponse.next();
+
+  const user = await verifyAccessToken(request.cookies.get(ACCESS_COOKIE)?.value);
+  if (user) return NextResponse.next();
+
+  if (isApi) {
+    return NextResponse.json({ error: "Please sign in to continue." }, { status: 401 });
   }
+
+  const target = pathname + search;
+  const destination = request.cookies.has(REFRESH_COOKIE)
+    ? `/api/auth/refresh?redirect=${encodeURIComponent(target)}`
+    : `${pathname.startsWith("/dashboard") ? "/admin/login" : "/auth/login"}?redirect=${encodeURIComponent(target)}`;
+  return NextResponse.redirect(new URL(destination, request.url));
 }
 
-export const config = { matcher: "/api/:path*" };
+export const config = {
+  // Everything except Next's static files and files with an extension (robots.txt, images in /public).
+  matcher: ["/((?!_next/static|_next/image|.*\\.[A-Za-z0-9]+$).*)"],
+};

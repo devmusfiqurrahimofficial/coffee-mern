@@ -20,7 +20,7 @@ export const GET = route(async (request) => {
   const blogs = (await getDb()).collection<BlogDoc>("blogs");
   // Only the dashboard needs every post in full. The public blog page uses
   // `all` too, but its cards show 2-3 lines, so it gets capped previews.
-  const fullList = all && isAdmin(getSessionUser(request));
+  const fullList = all && isAdmin(await getSessionUser(request));
 
   const [docs, total] = await Promise.all([
     fullList
@@ -48,7 +48,7 @@ export const GET = route(async (request) => {
 });
 
 export const POST = route(async (request) => {
-  const admin = requireAdmin(request);
+  const admin = await requireAdmin(request);
   const input = await readJson(request, blogCreateSchema);
 
   const blog = {

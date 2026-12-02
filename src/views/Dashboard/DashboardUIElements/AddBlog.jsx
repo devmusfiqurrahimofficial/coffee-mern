@@ -83,7 +83,6 @@ export const AddBlog = () => {
           category: form.category,
           content: form.story.trim(),
           excerpt: form.story.trim().slice(0, 160),
-          email: user.email,
           image,
         },
       }).unwrap();

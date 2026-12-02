@@ -6,7 +6,7 @@ import { requireAdmin } from "@/lib/session";
 import { reviewReplySchema } from "@/lib/validations";
 
 export const POST = route<{ id: string }>(async (request, { params }) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const id = toObjectId((await params).id, "review id");
   const { text } = await readJson(request, reviewReplySchema);
 

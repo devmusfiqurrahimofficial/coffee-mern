@@ -5,10 +5,6 @@ export const messagesApi = baseApi.injectEndpoints({
     sendMessage: build.mutation({
       query: (message) => ({ url: "massage", method: "POST", body: message }),
     }),
-    getFeedback: build.query({
-      query: () => "massage/feedback",
-      providesTags: ["Messages"],
-    }),
     getMessages: build.query({
       query: () => "massage",
       providesTags: ["Messages"],
@@ -26,7 +22,6 @@ export const messagesApi = baseApi.injectEndpoints({
 
 export const {
   useSendMessageMutation,
-  useGetFeedbackQuery,
   useGetMessagesQuery,
   useReplyToMessageMutation,
   useDeleteMessageMutation,

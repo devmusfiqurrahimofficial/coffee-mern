@@ -10,7 +10,7 @@ import { createOrder, customerOrdersFilter } from "@/services/orders";
 
 /** Admins see every order; customers only their own. */
 export const GET = route(async (request) => {
-  const user = requireUser(request);
+  const user = await requireUser(request);
   const { searchParams } = request.nextUrl;
   const status = searchParams.get("status");
   const email = searchParams.get("email");
@@ -32,6 +32,6 @@ export const POST = route(async (request) => {
   await enforceRateLimit(request, { key: "orders", limit: 10, windowMs: 10 * 60_000 });
   const input = await readJson(request, orderCreateSchema);
 
-  const order = await createOrder(await getDb(), input, getSessionUser(request));
+  const order = await createOrder(await getDb(), input, await getSessionUser(request));
   return NextResponse.json(order, { status: 201 });
 });

@@ -6,11 +6,11 @@ import { getDb } from "@/lib/mongodb";
 import { requireAdmin } from "@/lib/session";
 import { CONTENT_CACHE_TAG, validateSections } from "@/services/content";
 
-const bodySchema = z.object({ sections: z.unknown() });
+const bodySchema = z.strictObject({ sections: z.unknown() });
 
 /** Replaces the saved sections of one CMS page. */
 export const PUT = route<{ page: string }>(async (request, { params }) => {
-  requireAdmin(request);
+  await requireAdmin(request);
   const { page } = await params;
   const { sections } = await readJson(request, bodySchema);
   const cleaned = validateSections(page, sections);
