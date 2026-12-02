@@ -9,6 +9,8 @@
   /* Warm accents */
   --color-accent: #e85d3a;
   --color-accent-hover: #c94a2a;
+  /* Accent for small text: at least 4.5:1 on every page background (WCAG AA). */
+  --color-accent-text: #b0401f;
   --color-gold: #f59e0b;
   --color-gold-dark: #b45309;
   /* Surfaces & text */

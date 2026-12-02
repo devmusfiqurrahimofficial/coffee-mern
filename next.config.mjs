@@ -24,6 +24,9 @@ const contentSecurityPolicy = [
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Lets a production build for testing (e.g. NEXT_DIST_DIR=.next-qa) run
+  // next to `npm run dev` without both writing into .next.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   images: {
     formats: ["image/avif", "image/webp"],
     // Uploaded images never change (each upload gets a new id), so resized

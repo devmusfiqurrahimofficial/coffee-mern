@@ -37,13 +37,13 @@ const Rating = ({ value, count }) => (
       <StarIcon
         key={star}
         className={`h-3.5 w-3.5 ${
-          star <= Math.round(value || 0) ? "text-[var(--color-primary)]" : "text-neutral-300"
+          star <= Math.round(value || 0) ? "text-[var(--color-primary-hover)]" : "text-neutral-300"
         }`}
       />
     ))}
-    <span className="ml-1 text-xs font-medium text-neutral-500">
+    <span className="ml-1 text-xs font-medium text-neutral-600">
       {count > 0 ? Number(value || 0).toFixed(1) : "—"}
-      <span className="text-neutral-400"> ({count || 0})</span>
+      <span className="text-neutral-600"> ({count || 0})</span>
     </span>
   </div>
 );
@@ -83,15 +83,15 @@ const ProductCard = ({ product, onAdd, priority = false }) => (
     </div>
 
     <div className="flex flex-1 flex-col p-5">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-neutral-400">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-neutral-600">
         {product.category}
       </p>
-      <h3 className="mt-1.5 font-serif text-base font-bold leading-tight text-[var(--color-text)] transition group-hover:text-[var(--color-primary)]">
+      <h2 className="mt-1.5 font-serif text-base font-bold leading-tight text-[var(--color-text)] transition group-hover:text-[var(--color-primary)]">
         <Link href={`/product/${product.id}`} className="transition hover:text-[var(--color-primary)]">
           {product.name}
         </Link>
-      </h3>
-      <p className="mt-1 text-xs text-neutral-500">{product.weight}</p>
+      </h2>
+      <p className="mt-1 text-xs text-neutral-600">{product.weight}</p>
 
       <div className="mt-3">
         <Rating value={product.rating} count={product.reviewCount} />
@@ -147,7 +147,7 @@ const Pagination = ({ page, totalPages, onChange }) => {
   };
 
   const arrowClass =
-    "flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white text-neutral-500 transition enabled:hover:border-[var(--color-primary)] enabled:hover:text-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40";
+    "flex h-10 w-10 items-center justify-center rounded-full border border-black/10 bg-white text-neutral-600 transition enabled:hover:border-[var(--color-primary)] enabled:hover:text-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-40";
 
   return (
     <nav className="mt-12 flex items-center justify-center gap-2">
@@ -166,7 +166,7 @@ const Pagination = ({ page, totalPages, onChange }) => {
           item === "…" ? (
             <span
               key={`ellipsis-${index}`}
-              className="flex h-10 w-10 items-center justify-center text-sm text-neutral-400"
+              className="flex h-10 w-10 items-center justify-center text-sm text-neutral-600"
             >
               …
             </span>
@@ -327,13 +327,13 @@ const Shop = ({ setCartOpen }) => {
   // Loading / error states (declared after all hooks to respect the Rules of Hooks)
   if (isLoading)
     return (
-      <div className="flex min-h-[60vh] items-center justify-center p-10 text-center text-neutral-500">
+      <div className="flex min-h-[60vh] items-center justify-center p-10 text-center text-neutral-600">
         Loading products…
       </div>
     );
   if (isError)
     return (
-      <div className="flex min-h-[60vh] items-center justify-center p-10 text-center text-neutral-500">
+      <div className="flex min-h-[60vh] items-center justify-center p-10 text-center text-neutral-600">
         Failed to load products. Please try again later.
       </div>
     );
@@ -356,18 +356,18 @@ const Shop = ({ setCartOpen }) => {
       <div className="mx-auto max-w-[1400px] px-5 py-12 md:px-10 md:py-16">
         {/* Page header */}
         <header className="mb-10">
-          <nav className="mb-4 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-neutral-400">
+          <nav className="mb-4 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-neutral-600">
             <span>Home</span>
             <span className="text-neutral-300">/</span>
-            <span className="text-[var(--color-primary)]">Shop</span>
+            <span className="text-[var(--color-primary-hover)]">Shop</span>
           </nav>
-          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--color-primary)]">
+          <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--color-primary-hover)]">
             Elevate your coffee experience
           </p>
           <h1 className="mt-2 font-serif text-4xl font-black leading-tight text-[var(--color-text)] md:text-6xl">
-            Our <span className="text-[var(--color-primary)]">Shop</span>
+            Our <span className="text-[var(--color-primary-hover)]">Shop</span>
           </h1>
-          <p className="mt-3 max-w-xl text-sm text-neutral-500 md:text-base">
+          <p className="mt-3 max-w-xl text-sm text-neutral-600 md:text-base">
             From freshly roasted beans to professional-grade equipment —
             everything you need for the perfect cup.
           </p>
@@ -398,7 +398,7 @@ const Shop = ({ setCartOpen }) => {
           {/* Search + sort + cart */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative">
-              <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+              <MagnifyingGlassIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-600" />
               <input
                 type="text"
                 value={query}
@@ -409,6 +409,7 @@ const Shop = ({ setCartOpen }) => {
             </div>
 
             <select
+              aria-label="Sort products"
               value={sort}
               onChange={(e) => {
                 setSort(e.target.value);
@@ -427,8 +428,9 @@ const Shop = ({ setCartOpen }) => {
               type="button"
               onClick={() => setCartOpen(true)}
               className="relative flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)]"
+              aria-label={`Open cart, ${totalQuantity} items`}
             >
-              <ShoppingCartIcon className="h-5 w-5" />
+              <ShoppingCartIcon className="h-5 w-5" aria-hidden="true" />
               <span className="hidden sm:inline">Cart</span>
               {totalQuantity > 0 && (
                 <span className="absolute -right-1 -top-1 grid h-5 w-5 place-items-center rounded-full bg-[var(--color-text)] text-[10px] font-bold text-white">
@@ -440,7 +442,7 @@ const Shop = ({ setCartOpen }) => {
         </div>
         {/* Results count */}
         <div ref={resultsRef} className="mb-6 scroll-mt-6">
-          <p className="text-sm text-neutral-500">
+          <p className="text-sm text-neutral-600">
             Showing{" "}
             <span className="font-semibold text-[var(--color-text)]">
               {visibleProducts.length === 0
@@ -466,7 +468,7 @@ const Shop = ({ setCartOpen }) => {
           <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-black/10 bg-white/50 py-24 text-center">
             <MagnifyingGlassIcon className="h-10 w-10 text-neutral-300" />
             <p className="font-serif text-xl text-[var(--color-text)]">No products found</p>
-            <p className="text-sm text-neutral-500">
+            <p className="text-sm text-neutral-600">
               Try a different category or search term.
             </p>
             <button

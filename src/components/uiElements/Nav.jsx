@@ -177,6 +177,7 @@ const Nav = ({ setCartOpen }) => {
                 <Link
                   href="/auth/login"
                   prefetch={false}
+                  aria-label="Log in"
                   className="flex items-center gap-2 px-3 py-2 rounded-full border border-black/10 bg-white text-xs font-semibold text-[var(--color-text)] transition-all hover:bg-black/5 hover:text-[var(--color-primary)] hover:shadow-sm"
                 >
                   <span className="hidden sm:inline">Login</span>

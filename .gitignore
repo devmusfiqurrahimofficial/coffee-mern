@@ -13,6 +13,7 @@ serviceAccount*.json
 
 # Build output and tooling
 .next/
+.next-*/
 out/
 *.tsbuildinfo
 .vercel

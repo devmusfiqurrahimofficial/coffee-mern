@@ -34,7 +34,7 @@ const FeaturedCard = ({ product }) => (
       </div>
     </div>
     <div className="flex flex-1 flex-col p-5">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-neutral-400">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-neutral-500">
         {product.category}
       </p>
       <h3 className="mt-1.5 font-serif text-base font-bold leading-tight text-[var(--color-text)] transition group-hover:text-[var(--color-primary)]">
@@ -50,7 +50,7 @@ const FeaturedCard = ({ product }) => (
           {product.reviewCount > 0
             ? Number(product.rating).toFixed(1)
             : "—"}
-          <span className="text-neutral-400">
+          <span className="text-neutral-500">
             ({product.reviewCount || 0})
           </span>
         </span>
@@ -71,7 +71,7 @@ export default function FeaturedProducts({ eyebrow, title, accent }) {
       <div className="mx-auto max-w-6xl">
         <div className="mb-12 text-center">
           {eyebrow && (
-            <p className="mb-1 text-[9px] font-bold tracking-[0.25em] uppercase text-[var(--color-accent)]">
+            <p className="mb-1 text-[9px] font-bold tracking-[0.25em] uppercase text-[var(--color-accent-text)]">
               {eyebrow}
             </p>
           )}

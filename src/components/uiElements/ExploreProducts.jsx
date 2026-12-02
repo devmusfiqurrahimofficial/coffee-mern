@@ -40,7 +40,7 @@ export default function ExploreProducts({ eyebrow, title, accent, description, b
           <div className="flex-1 max-w-[480px] animate-slide-up stagger-1">
             <div className="inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-full bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20">
               <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-primary)]" />
-              {eyebrow && <p className="text-xs font-bold tracking-[0.3em] uppercase text-[var(--color-primary)]">{eyebrow}</p>}
+              {eyebrow && <p className="text-xs font-bold tracking-[0.3em] uppercase text-[var(--color-primary-hover)]">{eyebrow}</p>}
             </div>
             {title && (
             <h2 className="font-serif text-3xl font-black leading-[1.05] text-[var(--color-text)] md:text-5xl">

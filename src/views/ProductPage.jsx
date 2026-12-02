@@ -40,12 +40,12 @@ const StarPicker = ({ value, onChange }) => (
       >
         <StarIcon
           className={`h-7 w-7 ${
-            star <= value ? "text-[var(--color-primary)]" : "text-neutral-300"
+            star <= value ? "text-[var(--color-primary-hover)]" : "text-neutral-300"
           }`}
         />
       </button>
     ))}
-    <span className="ml-2 text-sm text-neutral-500">
+    <span className="ml-2 text-sm text-neutral-600">
       {value ? `${value}/5` : "Select"}
     </span>
   </div>
@@ -58,7 +58,7 @@ const RatingStars = ({ value = 0 }) => (
       <StarIcon
         key={star}
         className={`h-5 w-5 ${
-          star <= Math.round(value) ? "text-[var(--color-primary)]" : "text-neutral-300"
+          star <= Math.round(value) ? "text-[var(--color-primary-hover)]" : "text-neutral-300"
         }`}
       />
     ))}
@@ -76,7 +76,7 @@ const SectionHeader = ({
 }) => (
   <div className="mb-6 flex items-end justify-between gap-4">
     <div>
-      <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--color-primary)]">
+      <p className="text-xs font-bold uppercase tracking-[0.25em] text-[var(--color-primary-hover)]">
         {subtitle}
       </p>
       <h2 className="mt-1 font-serif text-3xl font-black text-[var(--color-text)] md:text-4xl">
@@ -116,7 +116,7 @@ const MiniProductCard = ({ product }) => (
       )}
     </div>
     <div className="flex flex-1 flex-col p-4">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-400">
+      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-neutral-600">
         {product.category}
       </p>
       <h3 className="mt-1 font-serif text-base font-bold leading-tight text-[var(--color-text)] transition group-hover:text-[var(--color-primary)]">
@@ -126,14 +126,14 @@ const MiniProductCard = ({ product }) => (
         <>
           <StarIcon
             className={`h-3.5 w-3.5 ${
-              product.reviewCount > 0 ? "text-[var(--color-primary)]" : "text-neutral-300"
+              product.reviewCount > 0 ? "text-[var(--color-primary-hover)]" : "text-neutral-300"
             }`}
           />
-          <span className="text-xs font-medium text-neutral-500">
+          <span className="text-xs font-medium text-neutral-600">
             {product.reviewCount > 0
               ? Number(product.rating).toFixed(1)
               : "—"}
-            <span className="text-neutral-400">
+            <span className="text-neutral-600">
               ({product.reviewCount || 0})
             </span>
           </span>
@@ -231,7 +231,7 @@ const ReviewForm = ({ productId, onSubmitted }) => {
           {isLoading ? "Submitting..." : "Submit Review"}
         </button>
         {!rating && (
-          <span className="text-xs text-neutral-400">
+          <span className="text-xs text-neutral-600">
             Please select a rating
           </span>
         )}
@@ -307,7 +307,7 @@ const ProductPage = ({ initialProduct = null }) => {
 
   if (isLoading && !product) {
     return (
-      <div className="flex min-h-screen items-center justify-center p-10 text-neutral-500">
+      <div className="flex min-h-screen items-center justify-center p-10 text-neutral-600">
         Loading product…
       </div>
     );
@@ -361,7 +361,7 @@ const ProductPage = ({ initialProduct = null }) => {
     <div className="min-h-screen">
       <div className="mx-auto max-w-[1400px] px-5 py-10 md:px-10 md:py-16">
         {/* Breadcrumb */}
-        <nav className="mb-8 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-neutral-400">
+        <nav className="mb-8 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-neutral-600">
           <Link href="/" className="transition hover:text-[var(--color-text)]">
             Home
           </Link>
@@ -370,7 +370,7 @@ const ProductPage = ({ initialProduct = null }) => {
             Shop
           </Link>
           <span className="text-neutral-300">/</span>
-          <span className="text-[var(--color-primary)]">{product.name}</span>
+          <span className="text-[var(--color-primary-hover)]">{product.name}</span>
         </nav>
 
         {/* Product top section */}
@@ -393,7 +393,7 @@ const ProductPage = ({ initialProduct = null }) => {
 
           {/* Details */}
           <div className="flex flex-col">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-400">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-600">
               {product.category}
             </p>
             <h1 className="mt-2 font-serif text-4xl font-black leading-tight text-[var(--color-text)] md:text-5xl">
@@ -406,7 +406,7 @@ const ProductPage = ({ initialProduct = null }) => {
               <span className="text-sm font-medium text-neutral-600">
                 {average ? average.toFixed(1) : "—"}
               </span>
-              <span className="text-sm text-neutral-400">
+              <span className="text-sm text-neutral-600">
                 ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
               </span>
             </div>
@@ -419,7 +419,7 @@ const ProductPage = ({ initialProduct = null }) => {
             </div>
 
             {product.weight && (
-              <p className="mt-2 text-sm text-neutral-500">{product.weight}</p>
+              <p className="mt-2 text-sm text-neutral-600">{product.weight}</p>
             )}
 
             {/* Product details */}
@@ -470,7 +470,7 @@ const ProductPage = ({ initialProduct = null }) => {
                 </span>
                 <div>
                   <RatingStars value={average} />
-                  <p className="mt-1 text-sm text-neutral-500">
+                  <p className="mt-1 text-sm text-neutral-600">
                     {reviewCount} {reviewCount === 1 ? "review" : "reviews"}
                   </p>
                 </div>
@@ -491,7 +491,7 @@ const ProductPage = ({ initialProduct = null }) => {
           {/* Reviews list */}
           <div className="space-y-4">
             {reviewsLoading ? (
-              <p className="text-sm text-neutral-400">Loading reviews…</p>
+              <p className="text-sm text-neutral-600">Loading reviews…</p>
             ) : reviews.length > 0 ? (
               reviews.map((review) => (
                 <article
@@ -508,7 +508,7 @@ const ProductPage = ({ initialProduct = null }) => {
                           {review.name || "Anonymous"}
                         </h4>
                         {review.createdAt && (
-                          <p className="text-xs text-neutral-400">
+                          <p className="text-xs text-neutral-600">
                             {new Date(review.createdAt).toLocaleDateString()}
                           </p>
                         )}
@@ -520,7 +520,7 @@ const ProductPage = ({ initialProduct = null }) => {
                           key={star}
                           className={`h-4 w-4 ${
                             star <= review.rating
-                              ? "text-[var(--color-primary)]"
+                              ? "text-[var(--color-primary-hover)]"
                               : "text-neutral-300"
                           }`}
                         />
@@ -541,7 +541,7 @@ const ProductPage = ({ initialProduct = null }) => {
                             <span className="rounded-full bg-[var(--color-text)] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
                               Admin
                             </span>
-                            <span className="text-xs text-neutral-400">
+                            <span className="text-xs text-neutral-600">
                               {new Date(item.createdAt).toLocaleDateString()}
                             </span>
                           </div>
@@ -553,7 +553,7 @@ const ProductPage = ({ initialProduct = null }) => {
                 </article>
               ))
             ) : (
-              <p className="rounded-2xl border border-dashed border-black/10 bg-white/50 p-8 text-center text-sm text-neutral-500">
+              <p className="rounded-2xl border border-dashed border-black/10 bg-white/50 p-8 text-center text-sm text-neutral-600">
                 No reviews yet. Be the first to review this product!
               </p>
             )}
@@ -625,7 +625,7 @@ const ProductPage = ({ initialProduct = null }) => {
               <h2 className="font-serif text-2xl font-black text-[var(--color-text)] md:text-3xl">
                 Explore our full collection
               </h2>
-              <p className="mt-2 text-sm text-neutral-500">
+              <p className="mt-2 text-sm text-neutral-600">
                 Discover everything from freshly roasted beans to professional
                 equipment.
               </p>

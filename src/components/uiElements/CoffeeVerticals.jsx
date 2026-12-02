@@ -6,7 +6,7 @@ export default function CoffeeVerticals({ eyebrow, title, accent, cards }) {
       <div className="mx-auto max-w-6xl">
         <div className="mb-12 text-center">
           {eyebrow && (
-            <p className="mb-1 text-[9px] font-bold tracking-[0.25em] uppercase text-[var(--color-accent)]">
+            <p className="mb-1 text-[9px] font-bold tracking-[0.25em] uppercase text-[var(--color-accent-text)]">
               {eyebrow}
             </p>
           )}
